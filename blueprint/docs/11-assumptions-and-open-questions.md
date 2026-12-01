@@ -34,6 +34,7 @@ Copy the assumptions list into README → "Assumptions". Questions feed Note A.
 | A27 | Admission checks `RISK_HALTED` before `MODE_BLOCKS_BUY`: a halt always leaves the engine in a non-buying mode, so the mode check would otherwise mask the more specific reason (T6-10) | one, most specific, reason code |
 | A28 | STOP cancels ALL open orders (buys and sells, §3.4 "all existing"; Q5 still open for the owner). Cancels are requests: intents and reservations stay until the venue outcome. STOPPING → OFF is checked after STOP, fills, outcomes and TICKs (not on a valuation) | safest reading; T6-05, T6-12 |
 | A29 | The loss is re-evaluated after VALUATION, FILL and EXTERNAL_FLOW against the current (fresh) L. `LOSS_EVALUATED` is always audited for VALUATION; after a fill/flow only when it halts. A halt in LIVE also cancels pending buys (R-MOD-02) | trace explains every halt without flooding it |
+| A30 | The panel zod-validates `/snapshot.json` and renders nothing from an invalid file (it shows the issue paths instead). It is checked against the real replay export (`apps/panel/public/snapshot.json`); `design/sample-snapshot.json` is correctly rejected because of the A17 code deviation, and a test pins that error state. TanStack Table is pinned to v8 (the version 07-tech-stack names; v9 changed the API) | the UI never displays data the contract does not allow |
 
 ## Open questions (ask before a real implementation)
 | # | Question |

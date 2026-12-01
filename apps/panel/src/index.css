@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource/geist-sans/400.css";
+@import "@fontsource/geist-sans/500.css";
+@import "@fontsource/geist-sans/600.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+@import "@fontsource/geist-mono/600.css";
+
+/* Tokens: DESIGN.md Option B · "Monochrome Geist" (fonts are local packages, no CDN). */
+:root {
+  --background: #fafafa;
+  --card: #ffffff;
+  --card-2: #fafafa;
+  --foreground: #171717;
+  --muted-foreground: #666666;
+  --subtle-foreground: #8f8f8f;
+  --border: #ebebeb;
+  --border-strong: #d4d4d4;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --link: #0068d6;
+  --ring: #171717;
+  --radius: 6px;
+  --shadow-border: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 2px rgba(0, 0, 0, 0.04);
+
+  --status-live: #107d32;
+  --status-warn: #a35200;
+  --status-stopping: #c2410c;
+  --status-off: #666666;
+  --status-demo: #7d3dd6;
+  --status-danger: #cb2a2f;
+  --status-info: #0068d6;
+  --status-neutral: #666666;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --font-sans: "Geist Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
