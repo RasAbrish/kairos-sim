@@ -4,7 +4,7 @@ import { planEntry } from './entry.ts';
 import { isLatched, type OrderPlan, onFreshBook, onTickExits } from './exit.ts';
 import { applyFill } from './fills.ts';
 import { checkHygiene, recordAccepted } from './hygiene.ts';
-import { applyExternalFlow } from './ledger.ts';
+import { applyExternalFlow, findIntentByOrderId } from './ledger.ts';
 import { settleStopping } from './modes.ts';
 import { applyOperator } from './operator.ts';
 import { applyOutcome } from './outcomes.ts';
@@ -60,7 +60,13 @@ function staleBookNote(state: EngineState, event: EngineEvent): AuditDraft[] {
 export function processEvent(state: EngineState, event: EngineEvent, config: RiskConfig, now: Ms): OrderPlan {
   const hygiene = checkHygiene(state, event, config, now);
   if (!hygiene.ok) {
-    const ticker = event.kind === 'TRADE' || event.kind === 'BOOK' ? { ticker: event.ticker } : {};
+    const tickerOf =
+      event.kind === 'TRADE' || event.kind === 'BOOK'
+        ? event.ticker
+        : event.kind === 'FILL' || event.kind === 'ORDER_OUTCOME'
+          ? findIntentByOrderId(state, event.orderId)?.ticker
+          : undefined;
+    const ticker = tickerOf === undefined ? {} : { ticker: tickerOf };
     const eventId = event.kind === 'FILL' ? {} : { eventId: event.id };
     const rejected: AuditDraft = {
       kind: hygiene.auditKind,

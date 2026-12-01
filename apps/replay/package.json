@@ -1,0 +1,14 @@
+{
+  "name": "replay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Replay CLI: runs a local scenario fixture through the engine and exports snapshot + trace. No network.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@kairos/contracts": "workspace:*",
+    "@kairos/engine": "workspace:*"
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "type": "PLACE_ORDER",
+    "commandId": "cmd-000001",
+    "intentId": "int-000001",
+    "orderId": "ord-000001",
+    "ledger": "PRODUCTION",
+    "ticker": "KXA",
+    "gameId": "G1",
+    "side": "BUY",
+    "tif": "IOC",
+    "limitPriceCents": 80,
+    "qty": 6,
+    "issuedAtMs": 1767268805000
+  },
+  {
+    "type": "PLACE_ORDER",
+    "commandId": "cmd-000002",
+    "intentId": "int-000002",
+    "orderId": "ord-000002",
+    "ledger": "PRODUCTION",
+    "ticker": "KXA",
+    "gameId": "G1",
+    "side": "SELL",
+    "tif": "IOC",
+    "limitPriceCents": 76,
+    "qty": 6,
+    "issuedAtMs": 1767268830000
+  },
+  {
+    "type": "PLACE_ORDER",
+    "commandId": "cmd-000003",
+    "intentId": "int-000003",
+    "orderId": "ord-000003",
+    "ledger": "PRODUCTION",
+    "ticker": "KXA",
+    "gameId": "G1",
+    "side": "SELL",
+    "tif": "IOC",
+    "limitPriceCents": 83,
+    "qty": 4,
+    "issuedAtMs": 1767268832200
+  },
+  {
+    "type": "RECONCILE_ORDER",
+    "commandId": "cmd-000004",
+    "orderId": "ord-000003",
+    "issuedAtMs": 1767268832300
+  }
+]

@@ -1,0 +1,175 @@
+{
+  "name": "representative-day",
+  "description": "startup-high ignored \u2192 KXA arm/cross/BUY 6@80 \u2192 KXB 81\u00a2 ask skip+cooldown \u2192 KXA equality no-exit \u2192 78\u00a2 stop latch \u2192 SELL 6@76 partial 2 \u2192 85\u00a2 rebound latch held \u2192 duplicate fill ignored \u2192 retry SELL 4@83 \u2192 UNKNOWN \u2192 valuation \u2192 PAUSE",
+  "seed": {
+    "mode": "LIVE",
+    "day": {
+      "utcDate": "2026-01-01",
+      "status": "VERIFIED",
+      "openingCashD": 50000,
+      "openingEquityE0": 50000,
+      "filledBuysToday": 0,
+      "grossBuySpendCents": 0
+    },
+    "ledger": {
+      "cashCents": 50000,
+      "externalNetFlowsCents": 0
+    },
+    "positions": [],
+    "intents": [],
+    "reservations": []
+  },
+  "adapterScript": "../scripts/representative.json",
+  "expected": {
+    "mode": "EXIT_ONLY",
+    "cashCents": 49668,
+    "reservedCents": 0,
+    "filledBuysToday": 1,
+    "grossBuySpendCents": 486,
+    "positions": {
+      "KXA": {
+        "ownedQty": 4,
+        "stopRef": {
+          "proceedsCents": 474,
+          "qty": 6
+        },
+        "exitState": "SELL_UNKNOWN",
+        "soldQty": 2
+      }
+    },
+    "placeOrders": [["BUY", 6, 80], ["SELL", 6, 76], ["SELL", 4, 83]],
+    "exposureTotalCents": 324,
+    "dailyLossCents": 4
+  },
+  "events": [
+    {
+      "kind": "TRADE",
+      "id": "tr-a-1",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 1,
+      "executedAtMs": 1767268800500,
+      "receivedAtMs": 1767268800500,
+      "priceCents": 85
+    },
+    {
+      "kind": "TRADE",
+      "id": "tr-a-2",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 2,
+      "executedAtMs": 1767268801000,
+      "receivedAtMs": 1767268801000,
+      "priceCents": 79
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-a-1",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 1,
+      "executedAtMs": 1767268804500,
+      "receivedAtMs": 1767268804500,
+      "yesBids": [[79, 10]],
+      "noBids": [[20, 10]]
+    },
+    {
+      "kind": "TRADE",
+      "id": "tr-a-3",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 3,
+      "executedAtMs": 1767268805000,
+      "receivedAtMs": 1767268805000,
+      "priceCents": 80
+    },
+    {
+      "kind": "TRADE",
+      "id": "tr-b-1",
+      "ticker": "KXB",
+      "gameId": "G2",
+      "seq": 1,
+      "executedAtMs": 1767268808000,
+      "receivedAtMs": 1767268808000,
+      "priceCents": 79
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-b-1",
+      "ticker": "KXB",
+      "gameId": "G2",
+      "seq": 1,
+      "executedAtMs": 1767268811500,
+      "receivedAtMs": 1767268811500,
+      "yesBids": [[80, 10]],
+      "noBids": [[19, 10]]
+    },
+    {
+      "kind": "TRADE",
+      "id": "tr-b-2",
+      "ticker": "KXB",
+      "gameId": "G2",
+      "seq": 2,
+      "executedAtMs": 1767268812000,
+      "receivedAtMs": 1767268812000,
+      "priceCents": 80
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-a-2",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 2,
+      "executedAtMs": 1767268820000,
+      "receivedAtMs": 1767268820000,
+      "yesBids": [[79, 10]],
+      "noBids": [[20, 10]]
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-a-3",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 3,
+      "executedAtMs": 1767268830000,
+      "receivedAtMs": 1767268830000,
+      "yesBids": [[78, 10]],
+      "noBids": [[21, 10]]
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-a-4",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 4,
+      "executedAtMs": 1767268831000,
+      "receivedAtMs": 1767268831000,
+      "yesBids": [[85, 10]],
+      "noBids": [[14, 10]]
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-a-5",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 5,
+      "executedAtMs": 1767268832200,
+      "receivedAtMs": 1767268832200,
+      "yesBids": [[85, 10]],
+      "noBids": [[14, 10]]
+    },
+    {
+      "kind": "VALUATION",
+      "id": "val-1",
+      "netLiquidationCents": 328,
+      "asOfMs": 1767268835000,
+      "receivedAtMs": 1767268835000
+    },
+    {
+      "kind": "OPERATOR",
+      "id": "op-1",
+      "action": "PAUSE",
+      "receivedAtMs": 1767268840000
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "mode": "EXIT_ONLY",
+  "riskHalt": {
+    "halted": false,
+    "atMs": null,
+    "lossCents": null
+  },
+  "recovery": {
+    "resumeRequired": false,
+    "reason": null
+  },
+  "day": {
+    "utcDate": "2026-01-01",
+    "status": "VERIFIED",
+    "openingCashD": 50000,
+    "openingEquityE0": 50000,
+    "filledBuysToday": 1,
+    "grossBuySpendCents": 486
+  },
+  "ledger": {
+    "cashCents": 49668,
+    "externalNetFlowsCents": 0,
+    "valuation": {
+      "netLiquidationCents": 328,
+      "asOfMs": 1767268835000
+    },
+    "reservations": {}
+  },
+  "intents": {
+    "int-000001": {
+      "intentId": "int-000001",
+      "orderId": "ord-000001",
+      "side": "BUY",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "plannedQty": 6,
+      "limitPriceCents": 80,
+      "status": "CLOSED",
+      "verifiedFilledQty": 6,
+      "reportedCumulativeFilledQty": 6,
+      "fillIds": [
+        "ord-000001-f1"
+      ],
+      "firstFillUtcDate": "2026-01-01",
+      "entryBookId": "bk-a-1",
+      "createdAtMs": 1767268805000,
+      "terminalAtMs": 1767268805200
+    },
+    "int-000002": {
+      "intentId": "int-000002",
+      "orderId": "ord-000002",
+      "side": "SELL",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "plannedQty": 6,
+      "limitPriceCents": 76,
+      "status": "CLOSED",
+      "verifiedFilledQty": 2,
+      "reportedCumulativeFilledQty": 2,
+      "fillIds": [
+        "ord-000002-f1"
+      ],
+      "firstFillUtcDate": null,
+      "entryBookId": null,
+      "createdAtMs": 1767268830000,
+      "terminalAtMs": 1767268830200
+    },
+    "int-000003": {
+      "intentId": "int-000003",
+      "orderId": "ord-000003",
+      "side": "SELL",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "plannedQty": 4,
+      "limitPriceCents": 83,
+      "status": "UNKNOWN",
+      "verifiedFilledQty": 0,
+      "reportedCumulativeFilledQty": null,
+      "fillIds": [],
+      "firstFillUtcDate": null,
+      "entryBookId": null,
+      "createdAtMs": 1767268832200,
+      "terminalAtMs": null
+    }
+  },
+  "positions": {
+    "KXA": {
+      "ticker": "KXA",
+      "gameId": "G1",
+      "ownedQty": 4,
+      "entryQty": 6,
+      "entryCostCents": 480,
+      "entryFeesCents": 6,
+      "stopRef": {
+        "proceedsCents": 474,
+        "qty": 6
+      },
+      "entryBookId": "bk-a-1",
+      "exit": {
+        "state": "SELL_UNKNOWN",
+        "latchedAtMs": 1767268830000,
+        "activeSellIntentId": "int-000003",
+        "lastSellTerminalAtMs": 1767268830200,
+        "soldQty": 2
+      },
+      "openedAtMs": 1767268805100
+    }
+  },
+  "signals": {
+    "KXA": {
+      "ticker": "KXA",
+      "phase": "CONSUMED",
+      "lastTradePriceCents": 80,
+      "lastTradeExecutedAtMs": 1767268805000,
+      "armedAtMs": 1767268801000,
+      "armExpiresAtMs": 1767268861000,
+      "cooldownUntilMs": null,
+      "needsNewLow": false
+    },
+    "KXB": {
+      "ticker": "KXB",
+      "phase": "COOLDOWN",
+      "lastTradePriceCents": 80,
+      "lastTradeExecutedAtMs": 1767268812000,
+      "armedAtMs": null,
+      "armExpiresAtMs": null,
+      "cooldownUntilMs": 1767268872000,
+      "needsNewLow": true
+    }
+  },
+  "books": {
+    "bk-a-1": {
+      "id": "bk-a-1",
+      "ticker": "KXA",
+      "executedAtMs": 1767268804500,
+      "yesBids": [
+        [
+          79,
+          10
+        ]
+      ],
+      "noBids": [
+        [
+          20,
+          10
+        ]
+      ]
+    },
+    "bk-b-1": {
+      "id": "bk-b-1",
+      "ticker": "KXB",
+      "executedAtMs": 1767268811500,
+      "yesBids": [
+        [
+          80,
+          10
+        ]
+      ],
+      "noBids": [
+        [
+          19,
+          10
+        ]
+      ]
+    },
+    "bk-a-5": {
+      "id": "bk-a-5",
+      "ticker": "KXA",
+      "executedAtMs": 1767268832200,
+      "yesBids": [
+        [
+          85,
+          10
+        ]
+      ],
+      "noBids": [
+        [
+          14,
+          10
+        ]
+      ]
+    }
+  },
+  "latestBookIdByTicker": {
+    "KXA": "bk-a-5",
+    "KXB": "bk-b-1"
+  },
+  "streams": {
+    "lastTradeSeq": {
+      "KXA": 3,
+      "KXB": 2
+    },
+    "lastBookSeq": {
+      "KXA": 5,
+      "KXB": 1
+    },
+    "seenEventIds": [
+      "tr-a-1",
+      "tr-a-2",
+      "bk-a-1",
+      "tr-a-3",
+      "ord-000001-o1",
+      "tr-b-1",
+      "bk-b-1",
+      "tr-b-2",
+      "bk-a-2",
+      "bk-a-3",
+      "ord-000002-o1",
+      "bk-a-4",
+      "bk-a-5",
+      "ord-000003-o1",
+      "val-1",
+      "op-1"
+    ],
+    "appliedFillIds": [
+      "ord-000001-f1",
+      "ord-000002-f1"
+    ]
+  },
+  "counters": {
+    "intent": 3,
+    "command": 4,
+    "audit": 29
+  }
+}
