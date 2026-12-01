@@ -4,7 +4,9 @@ import { cn } from '@/lib/utils';
 /** DESIGN.md B §4: no zebra, 1px row dividers, 12px muted header, 40px rows; wraps in a horizontal scroller. */
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
-    <div className="w-full overflow-x-auto">
+    // `relative` keeps absolutely positioned children (e.g. sr-only labels) inside the scroller, so a wide
+    // table can never widen the page on phones.
+    <div className="relative w-full overflow-x-auto">
       <table className={cn('w-full border-collapse text-[14px]', className)} {...props} />
     </div>
   );

@@ -160,4 +160,15 @@ describe('read-only status panel (R-DEL-02)', () => {
     expect(pageItems(5, 10)).toEqual([0, 'gap-start', 4, 5, 6, 'gap-end', 9]);
     expect(pageItems(9, 10)).toEqual([0, 'gap-start', 8, 9]);
   });
+
+  it('wide tables scroll inside a positioned container, so they can never widen the page on phones', async () => {
+    serve(exported);
+    const { container } = render(<App />);
+    await screen.findByText('Mode: EXIT_ONLY');
+    const scrollers = [...container.querySelectorAll('table')].map((t) => t.parentElement?.className ?? '');
+    expect(scrollers.length).toBeGreaterThan(0);
+    // `relative` makes the scroller the containing block of absolutely positioned cells (the sr-only
+    // "Details" header); without it they escape the scroller and stretch the page to the table width.
+    for (const cls of scrollers) expect(cls).toMatch(/\brelative\b.*\boverflow-x-auto\b/);
+  });
 });

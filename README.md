@@ -12,7 +12,7 @@ Every buy is guarded, every skip has exactly one reason, money is integer cents,
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-250_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-251_passing-6E9F18?logo=vitest&logoColor=white)
 ![Network](https://img.shields.io/badge/runtime_network-none-171717)
 
 > ⚠️ **Simulation only.** Not connected to any exchange; no credentials, no network at runtime, no deployment.
@@ -368,7 +368,7 @@ All 67 acceptance rows are executable tests, one `it` per AC id; `assertInvarian
 | Rollover (optional) | ✅ implemented | `packages/engine/test/unit/rollover.test.ts`, `apps/replay/test/cli.test.ts` | `core/day.ts` (A32); written trace in Note B; `pnpm replay:rollover` |
 | DEMO ledger trading | ❌ not implemented | n/a | DEMO never emits production writes (T6-04, A13); a second DEMO cash/position ledger would need a new field in the authoritative `EngineState` (types.ts), which is copied verbatim |
 
-Totals: **250 passed, 1 expected failure (T4-02)**.
+Totals: **251 passed, 1 expected failure (T4-02)**.
 
 **Runtime check:** the full gate (typecheck, lint, tests, no-network check, `replay:demo`, `panel:build`) passed on
 **Node 24.23.0** and **Node 22.23.5**, with byte-identical `snapshot.json` / `trace.jsonl` on both. After the later
