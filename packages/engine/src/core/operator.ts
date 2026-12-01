@@ -1,13 +1,43 @@
 import type { EngineState, Ms, OperatorActionEvent } from '@kairos/contracts';
-import { type Step, stepOf } from './step.ts';
+import { cancelOpenOrders, changeMode, settleStopping } from './modes.ts';
+import { andThen, type Step, stepOf } from './step.ts';
+
+const unchanged = (state: EngineState, action: string): Step =>
+  stepOf(state, [{ kind: 'MODE', code: 'MODE_UNCHANGED', detail: { mode: state.mode, action } }]);
+
+/** Operator actions (05 §5.5). Every action is audited, including the ones that change nothing. */
+export function applyOperator(state: EngineState, event: OperatorActionEvent, now: Ms): Step {
+  switch (event.action) {
+    case 'PAUSE':
+      return applyPause(state, now);
+    case 'STOP':
+      return applyStop(state, now);
+    case 'RESUME':
+      return applyResume(state);
+  }
+}
 
 /**
- * Operator actions. P4 implements RESUME (needed to leave the recovery gate); PAUSE and STOP land in P5
- * together with the rest of the mode machine.
+ * R-MOD-06: PAUSE turns LIVE into EXIT_ONLY and cancels pending buys (R-MOD-02); exits continue.
+ * Idempotent in EXIT_ONLY; OFF, STOPPING and DEMO are unchanged (PAUSE never grants a permission).
  */
-export function applyOperator(state: EngineState, event: OperatorActionEvent, _now: Ms): Step {
-  if (event.action !== 'RESUME') return stepOf(state); // P5
-  return applyResume(state);
+function applyPause(state: EngineState, now: Ms): Step {
+  if (state.mode !== 'LIVE') return unchanged(state, 'PAUSE');
+  return andThen(changeMode(state, 'EXIT_ONLY', 'OPERATOR PAUSE'), (s) =>
+    cancelOpenOrders(s, 'PENDING_BUYS', 'EXIT_ONLY_CANCEL_PENDING_BUY', now),
+  );
+}
+
+/**
+ * A10 / R-MOD-05: STOP moves LIVE / EXIT_ONLY to STOPPING and cancels ALL existing orders (§3.4 "all existing").
+ * STOPPING becomes OFF once nothing is open. STOP is a no-op in OFF, DEMO and STOPPING.
+ */
+function applyStop(state: EngineState, now: Ms): Step {
+  if (state.mode !== 'LIVE' && state.mode !== 'EXIT_ONLY') return unchanged(state, 'STOP');
+  const stopping = andThen(changeMode(state, 'STOPPING', 'OPERATOR STOP'), (s) =>
+    cancelOpenOrders(s, 'ALL', 'STOPPING_CANCEL', now),
+  );
+  return andThen(stopping, settleStopping);
 }
 
 /**

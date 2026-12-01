@@ -17,6 +17,7 @@ export * from './core/operator.ts';
 export * from './core/outcomes.ts';
 export * from './core/process.ts';
 export * from './core/recovery.ts';
+export * from './core/risk.ts';
 export * from './core/signal.ts';
 export * from './core/sizing.ts';
 export * from './core/step.ts';

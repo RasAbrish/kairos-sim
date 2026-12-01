@@ -59,10 +59,11 @@ export function checkAdmission(
   config: RiskConfig,
   now: Ms,
 ): AdmissionDecision {
+  // R-MOD-07: the loss halt removes BUY in every mode. Checked first: it is the more specific reason
+  // (a halt always leaves the engine in a non-buying mode, so the mode check would otherwise mask it).
+  if (state.riskHalt.halted) return no('RISK_HALTED', { lossCents: state.riskHalt.lossCents, mode: state.mode });
   // R-MOD-01..05: only modes that permit BUY may enter.
   if (!permits(state.mode, 'BUY')) return no('MODE_BLOCKS_BUY', { mode: state.mode });
-  // R-MOD-07: loss halt removes BUY in every mode.
-  if (state.riskHalt.halted) return no('RISK_HALTED');
   // R-REC-03: after recovery, new entries need an explicit RESUME.
   if (state.recovery.resumeRequired) return no('RECOVERY_RESUME_REQUIRED');
   // 06 §6.7: no verified day baseline ⇒ no entries.

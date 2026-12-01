@@ -16,6 +16,12 @@ export const stepOf = (state: EngineState, audit: AuditDraft[] = [], commands: C
   audit,
 });
 
+/** Run `next` on the state produced by `first`, concatenating audit and commands in order. */
+export function andThen(first: Step, next: (state: EngineState) => Step): Step {
+  const second = next(first.state);
+  return stepOf(second.state, [...first.audit, ...second.audit], [...first.commands, ...second.commands]);
+}
+
 /** Assign deterministic, gap-free audit sequence numbers from the persisted counter. */
 export function stampAudit(
   state: EngineState,

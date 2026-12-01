@@ -5,10 +5,12 @@ import { isLatched, type OrderPlan, onFreshBook, onTickExits } from './exit.ts';
 import { applyFill } from './fills.ts';
 import { checkHygiene, recordAccepted } from './hygiene.ts';
 import { applyExternalFlow } from './ledger.ts';
+import { settleStopping } from './modes.ts';
 import { applyOperator } from './operator.ts';
 import { applyOutcome } from './outcomes.ts';
+import { evaluateRisk } from './risk.ts';
 import { onTrade } from './signal.ts';
-import { type AuditDraft, type Step, stepOf } from './step.ts';
+import { type AuditDraft, andThen, type Step, stepOf } from './step.ts';
 
 /** Is this book still needed after a newer one arrives? (entry reference books are kept forever: R-ENT-05) */
 function isReferenced(state: EngineState, bookId: string): boolean {
@@ -96,20 +98,30 @@ export function processEvent(state: EngineState, event: EngineEvent, config: Ris
     case 'BOOK':
       // R-EXT-01..07: every fresh book re-evaluates the held position on that contract.
       return onFreshBook(storeBook(s, event), event.ticker, config, now);
-    case 'FILL':
-      return noOrders(applyFill(s, event, config, now));
+    case 'FILL': {
+      // 05 §5.7: a fill changes C, so the loss is re-evaluated (against a fresh L only); a closed last
+      // order may complete STOPPING.
+      const filled = andThen(applyFill(s, event, config, now), (x) => evaluateRisk(x, config, now, false));
+      return noOrders(andThen(filled, settleStopping));
+    }
     case 'ORDER_OUTCOME':
-      return noOrders(applyOutcome(s, event, config, now));
+      return noOrders(andThen(applyOutcome(s, event, config, now), settleStopping));
     case 'EXTERNAL_FLOW':
-      return noOrders(stepOf(applyExternalFlow(s, event.amountCents)));
-    case 'TICK':
-      // Cooldown / arm expiry are evaluated lazily; a tick can make an exit retry due (R-EXT-07).
-      return onTickExits(s, config, now);
+      // R-ENT-09 / R-LED-07: C and F move together (never D); an allocation cannot hide a loss.
+      return noOrders(evaluateRisk(applyExternalFlow(s, event.amountCents), config, now, false));
+    case 'VALUATION': {
+      // R-LED-07: fixture-supplied conservative L; always audited.
+      const valuation = { netLiquidationCents: event.netLiquidationCents, asOfMs: event.asOfMs };
+      return noOrders(evaluateRisk({ ...s, ledger: { ...s.ledger, valuation } }, config, now, true));
+    }
     case 'OPERATOR':
-      // R-REC-03: RESUME leaves the recovery gate (PAUSE / STOP: P5).
+      // R-MOD-06 / A10 / A11: PAUSE, STOP, RESUME.
       return noOrders(applyOperator(s, event, now));
-    case 'VALUATION':
-      // P5: loss evaluation. Accepted and recorded, no effect yet.
-      return noOrders(stepOf(s));
+    case 'TICK': {
+      // Cooldown / arm expiry are evaluated lazily; a tick can make an exit retry due (R-EXT-07)
+      // and can complete STOPPING → OFF.
+      const exits = onTickExits(s, config, now);
+      return { ...andThen(exits, settleStopping), places: exits.places };
+    }
   }
 }
