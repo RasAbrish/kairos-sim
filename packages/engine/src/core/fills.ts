@@ -73,13 +73,23 @@ function applyBuyFill(state: EngineState, intent: OrderIntent, fill: FillEvent):
 
   const costCents = fill.qty * fill.priceCents + fill.feeCents;
   const firstFill = intent.verifiedFilledQty === 0;
+  // 06 §6.7 / A7: count and spend belong to the UTC day the fill EXECUTED. A fill executed before midnight
+  // but received after the rollover debits C but leaves the new day's quota and spend untouched (Q3).
+  const fillDay = utcDateOf(fill.executedAtMs);
+  const today = fillDay === state.day.utcDate;
   const base = { ticker: intent.ticker, intentId: intent.intentId };
   const audit: AuditDraft[] = [
     {
       ...base,
       kind: 'FILL_APPLIED',
       code: 'BUY_FILL',
-      detail: { orderId: fill.orderId, qty: fill.qty, priceCents: fill.priceCents, feeCents: fill.feeCents },
+      detail: {
+        orderId: fill.orderId,
+        qty: fill.qty,
+        priceCents: fill.priceCents,
+        feeCents: fill.feeCents,
+        ...(today ? {} : { attributedUtcDate: fillDay }),
+      },
     },
   ];
 
@@ -90,11 +100,13 @@ function applyBuyFill(state: EngineState, intent: OrderIntent, fill: FillEvent):
     holdsEntrySlot: firstFill ? false : r.holdsEntrySlot,
   });
   // R-LED-02 / R-LED-04: a positive fill counts its order once; gross spend is never refunded.
-  const day = {
-    ...s.day,
-    grossBuySpendCents: s.day.grossBuySpendCents + costCents,
-    filledBuysToday: s.day.filledBuysToday + (firstFill ? 1 : 0),
-  };
+  const day = today
+    ? {
+        ...s.day,
+        grossBuySpendCents: s.day.grossBuySpendCents + costCents,
+        filledBuysToday: s.day.filledBuysToday + (firstFill ? 1 : 0),
+      }
+    : s.day;
   s = { ...s, day, ledger: { ...s.ledger, cashCents: s.ledger.cashCents - costCents } };
   if (firstFill)
     audit.push({

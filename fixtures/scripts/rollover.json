@@ -1,0 +1,49 @@
+{
+  "defaultBehavior": "NONE",
+  "rules": [
+    {
+      "match": {
+        "side": "BUY",
+        "nth": 1
+      },
+      "then": [
+        {
+          "do": "FILL",
+          "qty": 2,
+          "priceCents": 80,
+          "afterMs": 400
+        },
+        {
+          "do": "FILL",
+          "qty": 4,
+          "priceCents": 80,
+          "afterMs": 1200
+        },
+        {
+          "do": "TERMINAL",
+          "cumulativeFilledQty": 6,
+          "afterMs": 1300
+        }
+      ]
+    },
+    {
+      "match": {
+        "side": "BUY",
+        "nth": 2
+      },
+      "then": [
+        {
+          "do": "FILL",
+          "qty": 6,
+          "priceCents": 80,
+          "afterMs": 100
+        },
+        {
+          "do": "TERMINAL",
+          "cumulativeFilledQty": 6,
+          "afterMs": 200
+        }
+      ]
+    }
+  ]
+}

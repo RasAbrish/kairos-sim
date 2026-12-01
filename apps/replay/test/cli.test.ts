@@ -12,6 +12,7 @@ import { runScenario } from '../src/runner.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const FIXTURE = join(ROOT, 'fixtures/scenarios/representative-day.json');
+const ROLLOVER = join(ROOT, 'fixtures/scenarios/rollover-day.json');
 const TSX = createRequire(import.meta.url).resolve('tsx/cli');
 const dirs: string[] = [];
 
@@ -75,8 +76,11 @@ describe('replay CLI (R-DEL-01, 04 §4.5–4.6)', () => {
     expect(await readJson(join(out, 'commands.json'))).toHaveLength(4); // 3 PLACE_ORDER + 1 read-only RECONCILE
   });
 
-  it("matches the scenario's hand-derived `expected` block", async () => {
-    const { scenario, script } = await loadFixture(FIXTURE);
+  it.each([
+    ['representative day', FIXTURE],
+    ['rollover day (06 §6.7, Note B)', ROLLOVER],
+  ])("%s matches the scenario's hand-derived `expected` block", async (_name, fixture) => {
+    const { scenario, script } = await loadFixture(fixture);
     const e = scenario.expected as unknown as Expected;
     const { snapshot: s, state, commands } = await runScenario(scenario, script);
 
@@ -174,5 +178,25 @@ describe('replay CLI (R-DEL-01, 04 §4.5–4.6)', () => {
     const r = cli([bad, '--out', join(dir, 'out')]);
     expect(r.code).toBe(1);
     expect(r.stderr).toMatch(/not a valid fixture[\s\S]*events\.0\.priceCents/);
+  });
+});
+
+describe('rollover replay (06 §6.7)', () => {
+  it('closes day 1, verifies day 2 at D = C, and counts the straddling order once, on day 1', async () => {
+    const { scenario, script } = await loadFixture(ROLLOVER);
+    const { snapshot: s } = await runScenario(scenario, script);
+    const roll = s.audit.find((a) => a.code === 'DAY_ROLLOVER');
+    expect(roll?.detail).toMatchObject({
+      closedUtcDate: '2026-01-01',
+      closedFilledBuys: 1,
+      closedGrossBuySpendCents: 162,
+      utcDate: '2026-01-02',
+      status: 'VERIFIED',
+      openingCashD: 49_838,
+      carriedReservedCents: 324,
+    });
+    expect(s.cash.openingCashDCents).toBe(49_838);
+    expect(s.cash.perBuyLimitCents).toBe(498);
+    expect(s.audit.filter((a) => a.code === 'SLOT_CONVERTED').map((a) => a.detail.filledBuysToday)).toEqual([1, 1]);
   });
 });

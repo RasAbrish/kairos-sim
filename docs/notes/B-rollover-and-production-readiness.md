@@ -1,6 +1,7 @@
 # Note B · Rollover trace and production readiness
 
-Rollover is **not implemented** in the prototype (it is optional); this is the required written trace.
+Rollover is implemented (`core/day.ts`, A32); `pnpm replay:rollover` replays this case with the mock's real
+numbers (2 + 4 contracts, D₂ = $498.38). Below is the required written trace in the brief's dollars.
 Synthetic timestamps; the IOC does not rest overnight: fills straddle midnight only because execution
 reports arrive late. Amounts are the brief's dollar figures (see Note A §A.1 for why this exact $2 + $3 split
 cannot occur as one mock order; the ledger mechanics are the same for any amounts).
@@ -43,7 +44,7 @@ release the extra slot exactly once.
 D and E0 set the day's per-buy limit, exposure caps and loss-halt threshold. If they were not captured and
 verified at midnight (process down, stale L, UNKNOWN orders, fills in transit), any value is a guess, and
 cash may have moved since, so it cannot be rebuilt later. Entries stay blocked (`MISSING_DAY_BASELINE`,
-implemented as an admission guard) until an operator-verified baseline exists. Exits continue: the stop
+an admission guard) for that day; the engine re-verifies at the next midnight (no operator override yet). Exits continue: the stop
 compares against B_entry, which does not depend on D or E0.
 
 ## B.5 What the mock does not prove, and how to verify it before LIVE

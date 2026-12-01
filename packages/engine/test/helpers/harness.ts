@@ -47,7 +47,13 @@ interface Parts {
 
 function wrap(p: Parts): Harness {
   const { engine, adapter, clock, store, config, openingCashD } = p;
-  const check = () => assertInvariants(engine.getState(), config, { openingCashD });
+  // R-ENT-09: D is frozen within a UTC day; a rollover (06 §6.7) may set a new D for the new day.
+  let frozen = { utcDate: engine.getState().day.utcDate, openingCashD };
+  const check = () => {
+    const s = engine.getState();
+    if (s.day.utcDate !== frozen.utcDate) frozen = { utcDate: s.day.utcDate, openingCashD: s.day.openingCashD };
+    assertInvariants(s, config, { openingCashD: frozen.openingCashD });
+  };
   const handleOne = async (e: EngineEvent): Promise<HandleResult> => {
     clock.set(e.receivedAtMs);
     const r = await engine.handle(e);

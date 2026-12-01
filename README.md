@@ -12,7 +12,7 @@ Every buy is guarded, every skip has exactly one reason, money is integer cents,
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-238_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-248_passing-6E9F18?logo=vitest&logoColor=white)
 ![Network](https://img.shields.io/badge/runtime_network-none-171717)
 
 > ⚠️ **Simulation only.** Not connected to any exchange; no credentials, no network at runtime, no deployment.
@@ -77,6 +77,7 @@ Then open **http://localhost:5173**. That's the whole demo: no accounts, no serv
 | `pnpm lint` | Biome lint + format check |
 | `pnpm check:no-network` | static guard: no network modules or globals, no `Date.now` / `Math.random` / timers in the engine, no `.env` files |
 | `pnpm replay:demo` | replays the representative day → `out/representative/*` and copies `snapshot.json` into the panel |
+| `pnpm replay:rollover` | replays a buy that straddles UTC midnight → `out/rollover/*` (Note B with the mock's real numbers) |
 | `pnpm replay <fixture> --out <dir> [--save-state] [--restart-at <eventId>]` | replays any fixture; `--restart-at` saves, rebuilds the engine from disk and continues |
 | `pnpm panel` | Vite dev server for the read-only panel on port 5173 |
 | `pnpm panel:build` | production build of the panel into `apps/panel/dist` |
@@ -96,8 +97,9 @@ The brief asks for a local prototype ("a hosted site is not required"), so the d
 1. 🧪 **Prove it's correct:** `pnpm test` shows all 67 acceptance rows (T1–T6) passing, plus the deliberate T4-02 mutation check.
 2. ▶️ **Replay the day:** `pnpm replay:demo` prints the trace: startup high ignored → arm → buy 6 @ 80¢ → stop at 78¢ → partial sell → rebound ignored → duplicate fill ignored → retry sell UNKNOWN → PAUSE.
 3. 🖥️ **Show the panel:** `pnpm panel`, then click any row to open its details, filter the audit trace, and switch Light / Dark / System.
-4. 🔁 **Restart safety:** `pnpm replay fixtures/scenarios/representative-day.json --out out/restart --restart-at bk-a-5` saves `state.json` mid-day, rebuilds the engine from it and finishes the day; the snapshot's `recovery` block shows RESUME is required before new entries (any order still open at the restart point would come back UNKNOWN, as T5 tests).
-5. 🎥 Optional: record those four steps as the two-minute screen recording the brief mentions.
+4. 🌙 **Midnight rollover:** `pnpm replay:rollover` shows a buy filling 2 before and 4 after midnight: day 1 counts it, the new day opens at D = C = $498.38 (VERIFIED), the remaining 4 debit day 2 without a new slot, and day 2's own buy is counted as its first.
+5. 🔁 **Restart safety:** `pnpm replay fixtures/scenarios/representative-day.json --out out/restart --restart-at bk-a-5` saves `state.json` mid-day, rebuilds the engine from it and finishes the day; the snapshot's `recovery` block shows RESUME is required before new entries (any order still open at the restart point would come back UNKNOWN, as T5 tests).
+6. 🎥 Optional: record those steps as the two-minute screen recording the brief mentions.
 
 ---
 
@@ -194,7 +196,7 @@ kairos-sim/
 ├── apps/
 │   ├── replay/           ▶️ CLI: fixture → engine → out/<dir>/{snapshot,trace,commands,state}
 │   └── panel/            🖥️ React + Vite read-only status panel
-├── fixtures/             📄 representative day + its scripted exchange responses
+├── fixtures/             📄 representative day + rollover day, with their scripted exchange responses
 ├── out/representative/   📦 committed export (state and action trace)
 ├── docs/                 📝 notes A & B, AI disclosure, time log, draw.io diagram, screenshots
 ├── scripts/              🛡️ check-no-network static guard (+ its test)
@@ -244,6 +246,7 @@ Final state: cash **$496.68** (= 500.00 − 4.86 + 1.54), reserved $0.00, 4 cont
 - `assertInvariants(state)` runs after **every** handled event: free cash ≥ 0, quota and slot bounds, one open BUY per contract, held / in-flight quantities in range, exposure caps, D frozen for the day, each fill applied once.
 - 🧬 **Mutation check:** T4-02 runs the engine with a no-op gate and is marked `it.fails`; it fails because two orders go out, which proves the gate matters.
 - 🎲 **Determinism:** two replays of the same fixture are compared by SHA-256.
+- 🌙 **Rollover:** `test/unit/rollover.test.ts` covers Note B's main and cancellation paths, a pre-midnight fill received late, MISSING baselines (no fresh L, UNKNOWN order), re-verification and the halt carrying over; the replay test checks the rollover fixture end to end.
 - 💾 **Persistence:** T3-10 / T5-* round-trip a real `state.json` in a temp directory.
 - 🖥️ **Panel:** renders the real export, checks read-only rules, the error state, the theme picker and the details sheet.
 - 📏 Coverage of `packages/engine/src/core`: **98 % lines, 90 % branches**.
@@ -264,11 +267,11 @@ Final state: cash **$496.68** (= 500.00 − 4.86 + 1.54), reserved $0.00, 4 cont
 ---
 
 ## 📝 Assumptions
-Implemented assumptions: A1–A16 come from the plan, and A17–A31 were added during implementation. Each one has a test where it changes behaviour.
+Implemented assumptions: A1–A16 come from the plan, and A17–A32 were added during implementation. Each one has a test where it changes behaviour.
 Open questions for the owner (Q1–Q9) are in [`blueprint/docs/11-assumptions-and-open-questions.md`](blueprint/docs/11-assumptions-and-open-questions.md); the main ones are in Note A §A.2.
 
 <details>
-<summary><b>Show all 31 assumptions</b></summary>
+<summary><b>Show all 32 assumptions</b></summary>
 
 | #   | Assumption | Rationale |
 | --- | --- | --- |
@@ -303,6 +306,7 @@ Open questions for the owner (Q1–Q9) are in [`blueprint/docs/11-assumptions-an
 | A29 | The loss is re-evaluated after VALUATION, FILL and EXTERNAL_FLOW against the current (fresh) L. `LOSS_EVALUATED` is always audited for VALUATION; after a fill/flow only when it halts. A halt in LIVE also cancels pending buys (R-MOD-02) | trace explains every halt without flooding it |
 | A30 | The panel zod-validates `/snapshot.json` and renders nothing from an invalid file (it shows the issue paths instead). It is checked against the real replay export (`apps/panel/public/snapshot.json`); `design/sample-snapshot.json` is correctly rejected because of the A17 code deviation, and a test pins that error state. TanStack Table is pinned to v8 (the version 07-tech-stack names; v9 changed the API) | the UI never displays data the contract does not allow |
 | A31 | Panel UI-only controls beyond sort/filter/tabs: a Light / Dark / System theme picker (the spec allows a theme toggle; the choice is kept in `localStorage`) and a details sheet that opens when you click any row (positions, intents, audit, commands). The sheet shows the row's exported fields, its raw JSON and the rows linked by ticker, order, intent or event id; it only cross-references ids, never re-derives engine decisions. No login: the panel is a local, static, read-only page with no server or credentials to protect, and adding one would contradict the "no credentials / no HTTP server" rules | the UI still cannot write and still fetches only `/snapshot.json` |
+| A32 | UTC-midnight rollover (06 §6.7) runs before the first event received on a new UTC day (a TICK is enough): new D = C (reservations never debit C), E0 = C + L, F = 0, day counters reset. The day is VERIFIED only with a fresh L (≤ 2000 ms) and no UNKNOWN order; otherwise it is MISSING for the whole day (entries blocked with `MISSING_DAY_BASELINE`, exits continue, E0 kept as the best estimate C + last L) and is re-verified at the next midnight (no operator override). Each buy fill counts and debits on the UTC day it executed; a fill executed before midnight but received after the rollover changes C only and is audited with `attributedUtcDate` (Q3). Reservations, intents, latches and the sticky halt carry over. Audited as kind `RECOVERY`, code `DAY_ROLLOVER` (types.ts has the code but no day-specific kind) | never guess a baseline; one count per order |
 
 </details>
 
@@ -321,14 +325,14 @@ All 67 acceptance rows are executable tests, one `it` per AC id; `assertInvarian
 | T6-01 … T6-12 | ✅ 12/12 | `t6-modes-halt.test.ts` | |
 | Replay export + determinism | ✅ | `apps/replay/test/cli.test.ts` | matches the fixture's `expected` block; identical SHA-256 across runs; `--restart-at` |
 | Panel (R-DEL-02) | ✅ | `apps/panel/src/App.test.tsx` | required fields, read-only checks, invalid-snapshot state, theme picker, row detail sheet (A31) |
-| Rollover (optional) | ❌ not implemented | n/a | written trace in Note B; fills are counted on the current baseline day |
-| DEMO ledger trading | ❌ not implemented | n/a | DEMO only proves "no production writes" (A13) |
+| Rollover (optional) | ✅ implemented | `packages/engine/test/unit/rollover.test.ts`, `apps/replay/test/cli.test.ts` | `core/day.ts` (A32); written trace in Note B; `pnpm replay:rollover` |
+| DEMO ledger trading | ❌ not implemented | n/a | DEMO never emits production writes (T6-04, A13); a second DEMO cash/position ledger would need a new field in the authoritative `EngineState` (types.ts), which is copied verbatim |
 
-Totals: **238 passed, 1 expected failure (T4-02)**.
+Totals: **248 passed, 1 expected failure (T4-02)**.
 
 **Runtime check:** the full gate (typecheck, lint, tests, no-network check, `replay:demo`, `panel:build`) passed on
 **Node 24.23.0** and **Node 22.23.5**, with byte-identical `snapshot.json` / `trace.jsonl` on both. After the later
-panel-only additions (theme picker, row details) it was re-run on Node 22.23.5 only; the engine and exports are unchanged.
+additions (theme picker, row details, then the rollover) it was re-run on Node 22.23.5 only; the representative export is unchanged.
 
 ---
 
@@ -340,8 +344,9 @@ phases. **TODO (candidate):** add your own review / walkthrough-preparation time
 ---
 
 ## ⚠️ Known limitations
-- **Not implemented:** UTC-midnight rollover (new D / E0, per-day attribution across midnight: Note B); DEMO-ledger
-  trading; day baseline verification beyond the `status` flag (a `MISSING` baseline blocks entries).
+- **Not implemented:** DEMO-ledger trading (see the checklist); an operator override for a `MISSING` day baseline.
+- **Rollover is event-driven:** a new day starts with the first event received after midnight (a TICK is enough), and a
+  `MISSING` day is re-verified only at the next midnight (A32).
 - **Mock only:** fills, fees and outcomes come from a scripted adapter; L is fixture-supplied; cancels are
   requests whose result only arrives as an `ORDER_OUTCOME`. Everything listed in Note B §B.5 is unproven.
 - **Single process:** the gate is in-process; there is no lease or fencing for a second worker.

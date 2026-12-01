@@ -19,7 +19,8 @@
     "replay": "tsx apps/replay/src/cli.ts",
     "replay:demo": "tsx apps/replay/src/cli.ts fixtures/scenarios/representative-day.json --out out/representative --to-panel",
     "panel": "pnpm --filter panel dev",
-    "panel:build": "pnpm --filter panel build"
+    "panel:build": "pnpm --filter panel build",
+    "replay:rollover": "tsx apps/replay/src/cli.ts fixtures/scenarios/rollover-day.json --out out/rollover"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

@@ -1,0 +1,136 @@
+{
+  "name": "rollover-day",
+  "description": "Note B with the mock's real numbers: KXA BUY 6@80 at 23:59:59 → 2 fill before midnight (day 1, counted) → fresh L → midnight TICK rolls over (new D = C = $498.38, VERIFIED) → remaining 4 fill at 00:00:00.2 (day-2 spend, no new slot) → KXB BUY 6@80 on day 2 under the new D → valuation",
+  "seed": {
+    "mode": "LIVE",
+    "day": {
+      "utcDate": "2026-01-01",
+      "status": "VERIFIED",
+      "openingCashD": 50000,
+      "openingEquityE0": 50000,
+      "filledBuysToday": 0,
+      "grossBuySpendCents": 0
+    },
+    "ledger": {
+      "cashCents": 50000,
+      "externalNetFlowsCents": 0
+    },
+    "positions": [],
+    "intents": [],
+    "reservations": []
+  },
+  "adapterScript": "../scripts/rollover.json",
+  "expected": {
+    "mode": "LIVE",
+    "cashCents": 49028,
+    "reservedCents": 0,
+    "filledBuysToday": 1,
+    "grossBuySpendCents": 810,
+    "positions": {
+      "KXA": {
+        "ownedQty": 6,
+        "stopRef": {
+          "proceedsCents": 474,
+          "qty": 6
+        },
+        "exitState": "WATCHING",
+        "soldQty": 0
+      },
+      "KXB": {
+        "ownedQty": 6,
+        "stopRef": {
+          "proceedsCents": 474,
+          "qty": 6
+        },
+        "exitState": "WATCHING",
+        "soldQty": 0
+      }
+    },
+    "placeOrders": [["BUY", 6, 80], ["BUY", 6, 80]],
+    "exposureTotalCents": 972,
+    "dailyLossCents": 20
+  },
+  "events": [
+    {
+      "kind": "TRADE",
+      "id": "tr-kxa-1",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 1,
+      "executedAtMs": 1767311990000,
+      "receivedAtMs": 1767311990000,
+      "priceCents": 79
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-kxa-1",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 1,
+      "executedAtMs": 1767311998500,
+      "receivedAtMs": 1767311998500,
+      "yesBids": [[79, 10]],
+      "noBids": [[20, 10]]
+    },
+    {
+      "kind": "TRADE",
+      "id": "tr-kxa-2",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "seq": 2,
+      "executedAtMs": 1767311999000,
+      "receivedAtMs": 1767311999000,
+      "priceCents": 80
+    },
+    {
+      "kind": "VALUATION",
+      "id": "val-1",
+      "netLiquidationCents": 158,
+      "asOfMs": 1767311999800,
+      "receivedAtMs": 1767311999800
+    },
+    {
+      "kind": "TICK",
+      "id": "tick-midnight",
+      "receivedAtMs": 1767312000000
+    },
+    {
+      "kind": "TRADE",
+      "id": "tr-kxb-1",
+      "ticker": "KXB",
+      "gameId": "G2",
+      "seq": 1,
+      "executedAtMs": 1767312005000,
+      "receivedAtMs": 1767312005000,
+      "priceCents": 79
+    },
+    {
+      "kind": "BOOK",
+      "id": "bk-kxb-1",
+      "ticker": "KXB",
+      "gameId": "G2",
+      "seq": 1,
+      "executedAtMs": 1767312009500,
+      "receivedAtMs": 1767312009500,
+      "yesBids": [[79, 10]],
+      "noBids": [[20, 10]]
+    },
+    {
+      "kind": "TRADE",
+      "id": "tr-kxb-2",
+      "ticker": "KXB",
+      "gameId": "G2",
+      "seq": 2,
+      "executedAtMs": 1767312010000,
+      "receivedAtMs": 1767312010000,
+      "priceCents": 80
+    },
+    {
+      "kind": "VALUATION",
+      "id": "val-2",
+      "netLiquidationCents": 948,
+      "asOfMs": 1767312015000,
+      "receivedAtMs": 1767312015000
+    }
+  ]
+}

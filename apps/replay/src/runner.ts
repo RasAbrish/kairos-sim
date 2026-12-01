@@ -86,13 +86,17 @@ export async function runScenario(
   const initial = stateFromSeed(scenario, config, clock.now());
   let engine = await Engine.create({ config, clock, adapter, store, initialState: initial });
   const trace: TraceRecord[] = [];
+  // R-ENT-09: D is frozen within a UTC day; a rollover (06 §6.7) starts a new frozen D.
+  let frozen = { utcDate: initial.day.utcDate, openingCashD: initial.day.openingCashD };
 
   const handle = async (event: EngineEvent) => {
     clock.set(event.receivedAtMs);
     let r: Awaited<ReturnType<Engine['handle']>>;
     try {
       r = await engine.handle(event);
-      assertInvariants(engine.getState(), config, { openingCashD: initial.day.openingCashD });
+      const day = engine.getState().day;
+      if (day.utcDate !== frozen.utcDate) frozen = { utcDate: day.utcDate, openingCashD: day.openingCashD };
+      assertInvariants(engine.getState(), config, { openingCashD: frozen.openingCashD });
     } catch (err) {
       throw new InvariantViolation(
         `at ${event.kind} ${'id' in event ? event.id : event.fillId}: ${(err as Error).message}`,

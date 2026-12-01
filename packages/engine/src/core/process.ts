@@ -1,5 +1,6 @@
 import type { BookEvent, EngineEvent, EngineState, Ms, PersistedBook, RiskConfig } from '@kairos/contracts';
 import { contractBlock } from './admission.ts';
+import { rolloverIfNewDay } from './day.ts';
 import { planEntry } from './entry.ts';
 import { isLatched, type OrderPlan, onFreshBook, onTickExits } from './exit.ts';
 import { applyFill } from './fills.ts';
@@ -54,10 +55,18 @@ function staleBookNote(state: EngineState, event: EngineEvent): AuditDraft[] {
 }
 
 /**
- * One event through the pure pipeline (03 §3.3): hygiene → route by kind. Never throws for bad market
- * data (it is audited). The only async work, persisting and dispatching, is left to the shell.
+ * One event through the pure pipeline (03 §3.3): day rollover → hygiene → route by kind. Never throws for
+ * bad market data (it is audited). The only async work, persisting and dispatching, is left to the shell.
  */
 export function processEvent(state: EngineState, event: EngineEvent, config: RiskConfig, now: Ms): OrderPlan {
+  // 06 §6.7: time decides the day, not the event, so the rollover also happens before a rejected event.
+  const rolled = rolloverIfNewDay(state, config, now);
+  const plan = processOnDay(rolled.state, event, config, now);
+  return { ...plan, audit: [...rolled.audit, ...plan.audit] };
+}
+
+/** The event on the current day's state (after any rollover). */
+function processOnDay(state: EngineState, event: EngineEvent, config: RiskConfig, now: Ms): OrderPlan {
   const hygiene = checkHygiene(state, event, config, now);
   if (!hygiene.ok) {
     const tickerOf =
