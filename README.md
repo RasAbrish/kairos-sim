@@ -4,8 +4,10 @@
 > "LIVE" is only a simulated mode name. **Not production-ready**: see Known limitations and Note B §B.5.
 
 ## Runtime & versions
-- **Node.js ≥ 22.12**. Verified on **Node 22.23.5**; `.nvmrc` targets 24 LTS (the spec's runtime) but the suite
-  has not been run on Node 24 in this environment. **pnpm 12.16.1** (`packageManager` field).
+- **Node.js 24 LTS** (`.nvmrc`; the spec's runtime). `engines` allows ≥ 22.12. The full gate (typecheck, lint,
+  235 tests, no-network check, `replay:demo`, `panel:build`) passes on **Node 24.23.0** and **Node 22.23.5**, and the
+  exported `snapshot.json` / `trace.jsonl` are byte-identical on both. **pnpm 12.16.1** (`packageManager` field).
+  To run on Node 24 without installing it system-wide: `pnpm runtime set node 24` (pins it in `devEngines`).
 - Install needs the npm registry once; nothing else touches the network. pnpm's minimum-release-age policy is
   left on (no exceptions); only `esbuild` may run an install script (`pnpm-workspace.yaml`).
 
@@ -138,7 +140,8 @@ phases. **TODO (candidate):** add your own review / walkthrough-preparation time
 - **Bounded memory:** `seenEventIds` keeps the last 10 000 ids (A16); older replays are still rejected by seq.
 - **Panel:** reads one exported file; no live updates. `blueprint/design/sample-snapshot.json` is rejected by
   the panel's zod check because of the A17 code deviation (A30).
-- **Runtime:** verified on Node 22.23.5 only (spec target: Node 24).
+- **Runtime:** verified on Node 24.23.0 and 22.23.5 on Linux only; macOS / Windows not tried (the JSON store's
+  directory fsync is best-effort on platforms that cannot open a directory).
 
 ## Deliverables
 - Representative trace: `out/representative/` (`snapshot.json`, `trace.jsonl`, `commands.json`, `state.json`),

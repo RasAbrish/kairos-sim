@@ -14,6 +14,9 @@ Status after P8. `[x]` done and verified · `[~]` partial (reason given) · `[ ]
 - [x] Panel loads the snapshot and shows mode, entry-block reasons, cash/reservations, filled buys /100, held qty, stop ref, exit state
 
 ## Docs (Notes A + B ≤ 2 pages combined)
+Measured: both notes render to exactly 2 A4 pages (10 pt, 1.6 cm margins), page 2 ≈ 90 % full. When filling
+Note A §A.1, delete its TODO banner and "checks to run" paragraph to keep room for the quoted rows.
+
 - [x] README: exact install/test/replay/UI commands, runtime version, assumptions, T1–T6 checklist (✅/⚠/❌), time spent, known limitations (candidate still adds own review time)
 - [~] Note A: §A.2 findings in the brief and §A.3 owner questions are done; **§A.1 needs the source Scenario 1 PDF, which is not in the repo** (TODO in the note)
 - [x] Note B: rollover ledger trace (main and cancellation paths), unknown first-fill attribution, missing baseline, what the mock doesn't prove, UI separation and LIVE verification (numbers re-derived)
