@@ -1,0 +1,16 @@
+{
+  "name": "@kairos/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure decision core + imperative shell for the Kairos sim. No network, no wall clock, no randomness.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@kairos/contracts": "workspace:*"
+  }
+}
