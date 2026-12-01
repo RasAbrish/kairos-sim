@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - apps/*
+
+# only esbuild (used by tsx/vite) may run its install script
+allowBuilds:
+  esbuild: true

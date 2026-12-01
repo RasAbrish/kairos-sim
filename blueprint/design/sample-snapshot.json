@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "generatedAtMs": 1767268840000,
+  "source": {
+    "fixture": "representative-day",
+    "engineVersion": "0.1.0"
+  },
+  "mode": "EXIT_ONLY",
+  "riskHalt": {
+    "halted": false,
+    "atMs": null,
+    "lossCents": null,
+    "thresholdCents": 2500
+  },
+  "recovery": {
+    "resumeRequired": false,
+    "reason": null
+  },
+  "entryBlockReasons": [
+    {
+      "scope": "GLOBAL",
+      "code": "MODE_BLOCKS_BUY",
+      "message": "Mode EXIT_ONLY blocks new buys (operator PAUSE 12:00:40Z)"
+    },
+    {
+      "scope": "TICKER",
+      "ticker": "KXA",
+      "code": "UNKNOWN_ORDER_ON_CONTRACT",
+      "message": "Sell ord-000003 status UNKNOWN — re-entry and further sells blocked until reconciled"
+    },
+    {
+      "scope": "TICKER",
+      "ticker": "KXB",
+      "code": "COOLDOWN_ACTIVE",
+      "message": "Cooldown after ASK_ABOVE_CAP skip until 12:01:12Z; new ≤79¢ low required"
+    }
+  ],
+  "cash": {
+    "cashCents": 49668,
+    "reservedCents": 0,
+    "freeCents": 49668,
+    "openingCashDCents": 50000,
+    "perBuyLimitCents": 500,
+    "grossBuySpendTodayCents": 486,
+    "dailyGrossBuyCapCents": 50000
+  },
+  "quota": {
+    "filledBuysToday": 1,
+    "pendingEntrySlots": 0,
+    "max": 100
+  },
+  "exposure": {
+    "totalCents": 324,
+    "totalCapCents": 10000,
+    "byGame": [
+      {
+        "gameId": "G1",
+        "cents": 324,
+        "capCents": 1000
+      }
+    ],
+    "activeSlots": 1,
+    "maxSlots": 20
+  },
+  "loss": {
+    "E0": 50000,
+    "F": 0,
+    "C": 49668,
+    "L": 328,
+    "dailyLossCents": 4,
+    "haltThresholdCents": 2500
+  },
+  "positions": [
+    {
+      "ticker": "KXA",
+      "gameId": "G1",
+      "heldQty": 4,
+      "entryQty": 6,
+      "stopRef": {
+        "proceedsCents": 474,
+        "qty": 6,
+        "perContractCents": 79
+      },
+      "lastMark": {
+        "proceedsCents": 340,
+        "qty": 4,
+        "perContractCents": 85,
+        "bookId": "bk-a-5",
+        "fresh": false
+      },
+      "exitState": "SELL_UNKNOWN",
+      "soldQty": 2
+    }
+  ],
+  "openIntents": [
+    {
+      "intentId": "int-000003",
+      "orderId": "ord-000003",
+      "side": "SELL",
+      "ticker": "KXA",
+      "status": "UNKNOWN",
+      "plannedQty": 4,
+      "verifiedFilledQty": 0,
+      "reservedRemainingCents": 0
+    }
+  ],
+  "commands": [
+    {
+      "type": "PLACE_ORDER",
+      "commandId": "cmd-000001",
+      "intentId": "int-000001",
+      "orderId": "ord-000001",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "side": "BUY",
+      "tif": "IOC",
+      "limitPriceCents": 80,
+      "qty": 6,
+      "issuedAtMs": 1767268805000
+    },
+    {
+      "type": "PLACE_ORDER",
+      "commandId": "cmd-000002",
+      "intentId": "int-000002",
+      "orderId": "ord-000002",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "side": "SELL",
+      "tif": "IOC",
+      "limitPriceCents": 76,
+      "qty": 6,
+      "issuedAtMs": 1767268830000
+    },
+    {
+      "type": "PLACE_ORDER",
+      "commandId": "cmd-000003",
+      "intentId": "int-000003",
+      "orderId": "ord-000003",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "side": "SELL",
+      "tif": "IOC",
+      "limitPriceCents": 83,
+      "qty": 4,
+      "issuedAtMs": 1767268832200
+    },
+    {
+      "type": "RECONCILE_ORDER",
+      "commandId": "cmd-000004",
+      "orderId": "ord-000003",
+      "issuedAtMs": 1767268832300
+    }
+  ],
+  "audit": [
+    {
+      "seq": 1,
+      "atMs": 1767268800500,
+      "kind": "SIGNAL",
+      "code": "STARTUP_HIGH",
+      "ticker": "KXA",
+      "detail": {
+        "priceCents": 85,
+        "note": "first observed trade ≥80 cannot arm"
+      }
+    },
+    {
+      "seq": 2,
+      "atMs": 1767268801000,
+      "kind": "SIGNAL",
+      "code": "ARMED",
+      "ticker": "KXA",
+      "detail": {
+        "priceCents": 79,
+        "armExpiresAtMs": 1767268861000
+      }
+    },
+    {
+      "seq": 3,
+      "atMs": 1767268805000,
+      "kind": "SIGNAL",
+      "code": "CROSSING",
+      "ticker": "KXA",
+      "detail": {
+        "prevCents": 79,
+        "nowCents": 80
+      }
+    },
+    {
+      "seq": 4,
+      "atMs": 1767268805000,
+      "kind": "RESERVATION",
+      "code": "ADMITTED",
+      "ticker": "KXA",
+      "detail": {
+        "qty": 6,
+        "maxDebitCents": 486,
+        "askCents": 80,
+        "sellDepth": 10,
+        "bookId": "bk-a-1"
+      }
+    },
+    {
+      "seq": 5,
+      "atMs": 1767268805000,
+      "kind": "COMMAND",
+      "code": "DISPATCHED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000001",
+        "side": "BUY",
+        "qty": 6,
+        "limitPriceCents": 80
+      }
+    },
+    {
+      "seq": 6,
+      "atMs": 1767268805100,
+      "kind": "FILL_APPLIED",
+      "code": "BUY_FILL",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000001",
+        "qty": 6,
+        "priceCents": 80,
+        "feeCents": 6
+      }
+    },
+    {
+      "seq": 7,
+      "atMs": 1767268805100,
+      "kind": "RESERVATION",
+      "code": "SLOT_CONVERTED",
+      "ticker": "KXA",
+      "detail": {
+        "filledBuysToday": 1
+      }
+    },
+    {
+      "seq": 8,
+      "atMs": 1767268805200,
+      "kind": "RELEASE",
+      "code": "RESERVATION_RELEASED",
+      "ticker": "KXA",
+      "detail": {
+        "releasedCents": 0,
+        "stopRefProceeds": 474,
+        "stopRefQty": 6
+      }
+    },
+    {
+      "seq": 9,
+      "atMs": 1767268808000,
+      "kind": "SIGNAL",
+      "code": "ARMED",
+      "ticker": "KXB",
+      "detail": {
+        "priceCents": 79,
+        "armExpiresAtMs": 1767268868000
+      }
+    },
+    {
+      "seq": 10,
+      "atMs": 1767268812000,
+      "kind": "SIGNAL",
+      "code": "CROSSING",
+      "ticker": "KXB",
+      "detail": {
+        "prevCents": 79,
+        "nowCents": 80
+      }
+    },
+    {
+      "seq": 11,
+      "atMs": 1767268812000,
+      "kind": "SKIP",
+      "code": "ASK_ABOVE_CAP",
+      "ticker": "KXB",
+      "detail": {
+        "askCents": 81,
+        "capCents": 80,
+        "cooldownUntilMs": 1767268872000
+      }
+    },
+    {
+      "seq": 12,
+      "atMs": 1767268820000,
+      "kind": "EXIT",
+      "code": "STOP_NOT_TRIGGERED",
+      "ticker": "KXA",
+      "detail": {
+        "note": "B(q)=474/6 equals B_entry — equality does not trigger",
+        "state": "WATCHING"
+      }
+    },
+    {
+      "seq": 13,
+      "atMs": 1767268830000,
+      "kind": "EXIT",
+      "code": "STOP_TRIGGERED",
+      "ticker": "KXA",
+      "detail": {
+        "proceedsNow": 468,
+        "qty": 6,
+        "stopRef": "474/6"
+      }
+    },
+    {
+      "seq": 14,
+      "atMs": 1767268830000,
+      "kind": "COMMAND",
+      "code": "DISPATCHED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000002",
+        "side": "SELL",
+        "qty": 6,
+        "limitPriceCents": 76
+      }
+    },
+    {
+      "seq": 15,
+      "atMs": 1767268830100,
+      "kind": "FILL_APPLIED",
+      "code": "SELL_FILL",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000002",
+        "qty": 2,
+        "priceCents": 78,
+        "feeCents": 2
+      }
+    },
+    {
+      "seq": 16,
+      "atMs": 1767268830200,
+      "kind": "EXIT",
+      "code": "EXIT_RETRY_WAIT",
+      "ticker": "KXA",
+      "detail": {
+        "ownedQty": 4,
+        "retryAfterMs": 1767268832200
+      }
+    },
+    {
+      "seq": 17,
+      "atMs": 1767268831000,
+      "kind": "EXIT",
+      "code": "EXIT_LATCH_HELD",
+      "ticker": "KXA",
+      "detail": {
+        "bestYesBid": 85,
+        "note": "rebound to 85¢ — latch held, retry window not elapsed"
+      }
+    },
+    {
+      "seq": 18,
+      "atMs": 1767268831500,
+      "kind": "FILL_DUPLICATE",
+      "code": "FILL_DUPLICATE",
+      "ticker": "KXA",
+      "detail": {
+        "fillId": "ord-000002-f1"
+      }
+    },
+    {
+      "seq": 19,
+      "atMs": 1767268832200,
+      "kind": "COMMAND",
+      "code": "DISPATCHED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000003",
+        "side": "SELL",
+        "qty": 4,
+        "limitPriceCents": 83
+      }
+    },
+    {
+      "seq": 20,
+      "atMs": 1767268832300,
+      "kind": "BLOCK",
+      "code": "EXIT_SELL_UNKNOWN",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000003",
+        "note": "no further sells until reconciled"
+      }
+    },
+    {
+      "seq": 21,
+      "atMs": 1767268832300,
+      "kind": "COMMAND",
+      "code": "RECONCILE_REQUESTED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000003",
+        "write": false
+      }
+    },
+    {
+      "seq": 22,
+      "atMs": 1767268835000,
+      "kind": "HALT",
+      "code": "LOSS_EVALUATED",
+      "detail": {
+        "L": 328,
+        "dailyLossCents": 4,
+        "haltThresholdCents": 2500
+      }
+    },
+    {
+      "seq": 23,
+      "atMs": 1767268840000,
+      "kind": "MODE",
+      "code": "MODE_CHANGED",
+      "detail": {
+        "from": "LIVE",
+        "to": "EXIT_ONLY",
+        "by": "OPERATOR PAUSE"
+      }
+    }
+  ]
+}

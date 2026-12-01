@@ -1,0 +1,32 @@
+{
+  "name": "kairos-sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local, deterministic prototype of the Kairos Scenario 1 safe trading engine (assessment). Not production software.",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "check:no-network": "node scripts/check-no-network.mjs",
+    "replay": "tsx apps/replay/src/cli.ts",
+    "replay:demo": "tsx apps/replay/src/cli.ts fixtures/scenarios/representative-day.json --out out/representative --to-panel",
+    "panel": "pnpm --filter panel dev",
+    "panel:build": "pnpm --filter panel build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

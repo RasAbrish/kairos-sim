@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kairos Sim · Panel design options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* theme tokens mirror design/options/<option>/DESIGN.md */
+[data-theme="a"]{--bg:#08090a;--card:#0f1011;--card2:#141516;--fg:#f7f8f8;--muted:#8a8f98;--subtle:#62666d;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);--primary:#7170ff;--radius:10px;--sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--live:#4cb782;--warn:#f2994a;--stopping:#f76b15;--off:#8a8f98;--demo:#b59aff;--danger:#eb5757;--info:#5e9eff;--track:rgba(255,255,255,.07);--shadow:none;--tint:14%;--tintbase:transparent;--kpi-size:28px;--title-size:20px;--label-case:uppercase;--label-size:11px;--label-track:.06em;--row-h:36px;--hover:rgba(255,255,255,.03);--pill:6px}
+[data-theme="b"]{--bg:#fafafa;--card:#fff;--card2:#fafafa;--fg:#171717;--muted:#666;--subtle:#8f8f8f;--border:#ebebeb;--border2:#d4d4d4;--primary:#171717;--radius:8px;--sans:Geist,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;--live:#107d32;--warn:#a35200;--stopping:#c2410c;--off:#666;--demo:#7d3dd6;--danger:#cb2a2f;--info:#0068d6;--track:#ebebeb;--shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 2px rgba(0,0,0,.04);--tint:9%;--tintbase:#fff;--kpi-size:32px;--title-size:24px;--label-case:none;--label-size:14px;--label-track:-.01em;--row-h:40px;--hover:#f5f5f5;--pill:999px}
+[data-theme="c"]{--bg:#fff;--card:#fff;--card2:#f5f7fa;--fg:#0a0b0d;--muted:#5b616e;--subtle:#89909e;--border:#e3e6eb;--border2:#cfd4dc;--primary:#0052ff;--radius:16px;--sans:Inter,system-ui,sans-serif;--mono:"Roboto Mono",ui-monospace,monospace;--live:#098551;--warn:#b26b00;--stopping:#d4500f;--off:#5b616e;--demo:#6f3ff5;--danger:#cf202f;--info:#0052ff;--track:#eef0f3;--shadow:none;--tint:10%;--tintbase:#fff;--kpi-size:34px;--title-size:26px;--label-case:none;--label-size:16px;--label-track:-.01em;--row-h:52px;--hover:#f8f9fb;--pill:999px}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;transition:background .2s}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* picker bar (not part of the design) */
+.picker{position:sticky;top:0;z-index:10;background:#111;color:#eee;font:13px/1.3 system-ui,sans-serif;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid #333}
+.picker b{color:#fff}
+.seg{display:inline-flex;background:#222;border-radius:8px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:6px 10px;border-radius:6px;color:#bbb;font-size:12.5px}
+.seg button.on{background:#fff;color:#111;font-weight:600}
+.picker .desc{color:#aaa;flex-basis:100%;font-size:12px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:24px}
+@media (max-width:700px){.wrap{padding:14px}}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+h1{font-size:var(--title-size);letter-spacing:-.02em;margin:0;font-weight:600}
+.meta{color:var(--muted);font-size:12.5px;margin-top:4px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:var(--pill);font:600 12px/1 var(--mono);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.st{--c:var(--off);color:var(--c);background:color-mix(in srgb,var(--c) var(--tint),var(--tintbase))}
+[data-theme="a"] .st{border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.st.live{--c:var(--live)}.st.warn{--c:var(--warn)}.st.stopping{--c:var(--stopping)}.st.off{--c:var(--off)}.st.demo{--c:var(--demo)}.st.danger{--c:var(--danger)}.st.info{--c:var(--info)}
+.sim{color:var(--muted);border:1px dashed var(--border2);background:transparent}
+[data-theme="b"] .sim{background:#171717;color:#fff;border:none}
+[data-theme="c"] .sim{color:var(--primary);border:1.5px solid var(--primary);background:transparent}
+
+.alert{display:flex;gap:12px;padding:12px 14px;border-radius:calc(var(--radius) - 2px);margin-bottom:12px;--c:var(--danger);background:color-mix(in srgb,var(--c) 8%,var(--card));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+[data-theme="a"] .alert{border:none;border-left:2px solid var(--c);border-radius:6px}
+.alert.warn{--c:var(--warn)}
+.alert .ic{color:var(--c);font-weight:700;font-size:16px;line-height:1.2}
+.alert b{display:block;font-size:13.5px}
+.alert span{color:var(--muted);font-size:13px}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+[data-theme="b"] .grid{gap:16px}[data-theme="c"] .grid{gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0}
+[data-theme="b"] .card{border:none;padding:20px}
+[data-theme="c"] .card{padding:22px}
+.span3{grid-column:span 3}.span7{grid-column:span 7}.span5{grid-column:span 5}.span12{grid-column:span 12}
+@media (max-width:1000px){.span3{grid-column:span 6}.span7,.span5{grid-column:span 12}}
+@media (max-width:560px){.span3{grid-column:span 12}}
+.label{font-size:var(--label-size);text-transform:var(--label-case);letter-spacing:var(--label-track);color:var(--muted);font-weight:500;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+[data-theme="b"] .label,[data-theme="c"] .label{color:var(--fg);font-weight:600}
+.label small{font-size:12px;color:var(--subtle);text-transform:none;letter-spacing:0;font-weight:400}
+[data-theme="c"] .kpi{background:var(--card2);border:none}
+.kpi .v{font-size:var(--kpi-size);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.kpi .cap{color:var(--muted);font-size:12.5px;margin-top:6px}
+.kpi .label{margin-bottom:6px}
+[data-theme="b"] .kpi .label,[data-theme="c"] .kpi .label{color:var(--muted);font-weight:500;font-size:13.5px}
+.bar{height:6px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:10px}
+[data-theme="a"] .bar{height:4px}[data-theme="c"] .bar{height:8px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:inherit}
+
+.reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.reasons li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:10px;border-radius:calc(var(--radius) - 4px);background:var(--card2)}
+[data-theme="a"] .reasons li{border:1px solid var(--border)}
+.code{font:500 12px/1.4 var(--mono);padding:2px 7px;border-radius:5px;background:var(--card2);border:1px solid var(--border);white-space:nowrap}
+.reasons .code{background:var(--card)}
+.scope{font:600 10.5px/1.6 var(--mono);color:var(--subtle);letter-spacing:.05em}
+.reasons .msg{grid-column:1/-1;color:var(--muted);font-size:13px}
+
+.ex-row{margin-bottom:14px}.ex-row:last-child{margin-bottom:0}
+.ex-head{display:flex;justify-content:space-between;font-size:13px}
+.ex-head .num{color:var(--muted)}
+
+.tablewrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th{font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;font-size:12px;white-space:nowrap;cursor:pointer;user-select:none}
+[data-theme="a"] th{text-transform:uppercase;font-size:11px;letter-spacing:.05em;background:var(--card2)}
+[data-theme="c"] th{background:var(--card2)}
+[data-theme="c"] thead th:first-child{border-radius:10px 0 0 10px}[data-theme="c"] thead th:last-child{border-radius:0 10px 10px 0}
+td{padding:0 10px;height:var(--row-h);border-top:1px solid var(--border);white-space:nowrap}
+[data-theme="c"] tbody tr:first-child td{border-top:none}
+tbody tr:hover{background:var(--hover)}
+td.r,th.r{text-align:right}
+.tick{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.avatar{display:none}
+[data-theme="c"] .avatar{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--card2);font-size:11px;color:var(--muted)}
+.dim{color:var(--subtle)}
+
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:7px 12px;font-size:13px;color:var(--muted);border-radius:6px}
+[data-theme="a"] .tabs{gap:16px;border-bottom:1px solid var(--border)}
+[data-theme="a"] .tabs button{padding:8px 0;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px}
+[data-theme="a"] .tabs button.on{color:var(--fg);border-color:var(--primary)}
+[data-theme="b"] .tabs{background:var(--card2);padding:3px;border-radius:8px;display:inline-flex;box-shadow:0 0 0 1px var(--border)}
+[data-theme="b"] .tabs button.on{background:#fff;color:var(--fg);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06)}
+[data-theme="c"] .tabs button{border-radius:999px;padding:8px 14px}
+[data-theme="c"] .tabs button.on{background:color-mix(in srgb,var(--primary) 10%,#fff);color:var(--primary);font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters input,.filters select{font:13px var(--sans);color:var(--fg);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:6px 9px;min-width:0}
+[data-theme="c"] .filters input,[data-theme="c"] .filters select{border-radius:10px}
+.count{color:var(--subtle);font-size:12px;align-self:center}
+footer{color:var(--subtle);font-size:12px;margin-top:18px;text-align:center}
+</style>
+</head>
+<body data-theme="b">
+<div class="picker">
+  <span><b>Design option</b></span>
+  <div class="seg" id="themeSeg">
+    <button data-v="a">A · Midnight (Linear-inspired)</button>
+    <button data-v="b" class="on">B · Mono Geist (Vercel-inspired)</button>
+    <button data-v="c">C · Trust (Coinbase-inspired)</button>
+  </div>
+  <span><b>State</b></span>
+  <div class="seg" id="stateSeg">
+    <button data-v="normal" class="on">Representative</button>
+    <button data-v="halted">Risk halted</button>
+    <button data-v="recovery">After restart</button>
+  </div>
+  <div class="desc" id="desc"></div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<script id="snapshot" type="application/json">{
+  "schemaVersion": 1,
+  "generatedAtMs": 1767268840000,
+  "source": {
+    "fixture": "representative-day",
+    "engineVersion": "0.1.0"
+  },
+  "mode": "EXIT_ONLY",
+  "riskHalt": {
+    "halted": false,
+    "atMs": null,
+    "lossCents": null,
+    "thresholdCents": 2500
+  },
+  "recovery": {
+    "resumeRequired": false,
+    "reason": null
+  },
+  "entryBlockReasons": [
+    {
+      "scope": "GLOBAL",
+      "code": "MODE_BLOCKS_BUY",
+      "message": "Mode EXIT_ONLY blocks new buys (operator PAUSE 12:00:40Z)"
+    },
+    {
+      "scope": "TICKER",
+      "ticker": "KXA",
+      "code": "UNKNOWN_ORDER_ON_CONTRACT",
+      "message": "Sell ord-000003 status UNKNOWN — re-entry and further sells blocked until reconciled"
+    },
+    {
+      "scope": "TICKER",
+      "ticker": "KXB",
+      "code": "COOLDOWN_ACTIVE",
+      "message": "Cooldown after ASK_ABOVE_CAP skip until 12:01:12Z; new ≤79¢ low required"
+    }
+  ],
+  "cash": {
+    "cashCents": 49668,
+    "reservedCents": 0,
+    "freeCents": 49668,
+    "openingCashDCents": 50000,
+    "perBuyLimitCents": 500,
+    "grossBuySpendTodayCents": 486,
+    "dailyGrossBuyCapCents": 50000
+  },
+  "quota": {
+    "filledBuysToday": 1,
+    "pendingEntrySlots": 0,
+    "max": 100
+  },
+  "exposure": {
+    "totalCents": 324,
+    "totalCapCents": 10000,
+    "byGame": [
+      {
+        "gameId": "G1",
+        "cents": 324,
+        "capCents": 1000
+      }
+    ],
+    "activeSlots": 1,
+    "maxSlots": 20
+  },
+  "loss": {
+    "E0": 50000,
+    "F": 0,
+    "C": 49668,
+    "L": 328,
+    "dailyLossCents": 4,
+    "haltThresholdCents": 2500
+  },
+  "positions": [
+    {
+      "ticker": "KXA",
+      "gameId": "G1",
+      "heldQty": 4,
+      "entryQty": 6,
+      "stopRef": {
+        "proceedsCents": 474,
+        "qty": 6,
+        "perContractCents": 79
+      },
+      "lastMark": {
+        "proceedsCents": 340,
+        "qty": 4,
+        "perContractCents": 85,
+        "bookId": "bk-a-5",
+        "fresh": false
+      },
+      "exitState": "SELL_UNKNOWN",
+      "soldQty": 2
+    }
+  ],
+  "openIntents": [
+    {
+      "intentId": "int-000003",
+      "orderId": "ord-000003",
+      "side": "SELL",
+      "ticker": "KXA",
+      "status": "UNKNOWN",
+      "plannedQty": 4,
+      "verifiedFilledQty": 0,
+      "reservedRemainingCents": 0
+    }
+  ],
+  "commands": [
+    {
+      "type": "PLACE_ORDER",
+      "commandId": "cmd-000001",
+      "intentId": "int-000001",
+      "orderId": "ord-000001",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "side": "BUY",
+      "tif": "IOC",
+      "limitPriceCents": 80,
+      "qty": 6,
+      "issuedAtMs": 1767268805000
+    },
+    {
+      "type": "PLACE_ORDER",
+      "commandId": "cmd-000002",
+      "intentId": "int-000002",
+      "orderId": "ord-000002",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "side": "SELL",
+      "tif": "IOC",
+      "limitPriceCents": 76,
+      "qty": 6,
+      "issuedAtMs": 1767268830000
+    },
+    {
+      "type": "PLACE_ORDER",
+      "commandId": "cmd-000003",
+      "intentId": "int-000003",
+      "orderId": "ord-000003",
+      "ledger": "PRODUCTION",
+      "ticker": "KXA",
+      "gameId": "G1",
+      "side": "SELL",
+      "tif": "IOC",
+      "limitPriceCents": 83,
+      "qty": 4,
+      "issuedAtMs": 1767268832200
+    },
+    {
+      "type": "RECONCILE_ORDER",
+      "commandId": "cmd-000004",
+      "orderId": "ord-000003",
+      "issuedAtMs": 1767268832300
+    }
+  ],
+  "audit": [
+    {
+      "seq": 1,
+      "atMs": 1767268800500,
+      "kind": "SIGNAL",
+      "code": "STARTUP_HIGH",
+      "ticker": "KXA",
+      "detail": {
+        "priceCents": 85,
+        "note": "first observed trade ≥80 cannot arm"
+      }
+    },
+    {
+      "seq": 2,
+      "atMs": 1767268801000,
+      "kind": "SIGNAL",
+      "code": "ARMED",
+      "ticker": "KXA",
+      "detail": {
+        "priceCents": 79,
+        "armExpiresAtMs": 1767268861000
+      }
+    },
+    {
+      "seq": 3,
+      "atMs": 1767268805000,
+      "kind": "SIGNAL",
+      "code": "CROSSING",
+      "ticker": "KXA",
+      "detail": {
+        "prevCents": 79,
+        "nowCents": 80
+      }
+    },
+    {
+      "seq": 4,
+      "atMs": 1767268805000,
+      "kind": "RESERVATION",
+      "code": "ADMITTED",
+      "ticker": "KXA",
+      "detail": {
+        "qty": 6,
+        "maxDebitCents": 486,
+        "askCents": 80,
+        "sellDepth": 10,
+        "bookId": "bk-a-1"
+      }
+    },
+    {
+      "seq": 5,
+      "atMs": 1767268805000,
+      "kind": "COMMAND",
+      "code": "DISPATCHED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000001",
+        "side": "BUY",
+        "qty": 6,
+        "limitPriceCents": 80
+      }
+    },
+    {
+      "seq": 6,
+      "atMs": 1767268805100,
+      "kind": "FILL_APPLIED",
+      "code": "BUY_FILL",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000001",
+        "qty": 6,
+        "priceCents": 80,
+        "feeCents": 6
+      }
+    },
+    {
+      "seq": 7,
+      "atMs": 1767268805100,
+      "kind": "RESERVATION",
+      "code": "SLOT_CONVERTED",
+      "ticker": "KXA",
+      "detail": {
+        "filledBuysToday": 1
+      }
+    },
+    {
+      "seq": 8,
+      "atMs": 1767268805200,
+      "kind": "RELEASE",
+      "code": "RESERVATION_RELEASED",
+      "ticker": "KXA",
+      "detail": {
+        "releasedCents": 0,
+        "stopRefProceeds": 474,
+        "stopRefQty": 6
+      }
+    },
+    {
+      "seq": 9,
+      "atMs": 1767268808000,
+      "kind": "SIGNAL",
+      "code": "ARMED",
+      "ticker": "KXB",
+      "detail": {
+        "priceCents": 79,
+        "armExpiresAtMs": 1767268868000
+      }
+    },
+    {
+      "seq": 10,
+      "atMs": 1767268812000,
+      "kind": "SIGNAL",
+      "code": "CROSSING",
+      "ticker": "KXB",
+      "detail": {
+        "prevCents": 79,
+        "nowCents": 80
+      }
+    },
+    {
+      "seq": 11,
+      "atMs": 1767268812000,
+      "kind": "SKIP",
+      "code": "ASK_ABOVE_CAP",
+      "ticker": "KXB",
+      "detail": {
+        "askCents": 81,
+        "capCents": 80,
+        "cooldownUntilMs": 1767268872000
+      }
+    },
+    {
+      "seq": 12,
+      "atMs": 1767268820000,
+      "kind": "EXIT",
+      "code": "STOP_NOT_TRIGGERED",
+      "ticker": "KXA",
+      "detail": {
+        "note": "B(q)=474/6 equals B_entry — equality does not trigger",
+        "state": "WATCHING"
+      }
+    },
+    {
+      "seq": 13,
+      "atMs": 1767268830000,
+      "kind": "EXIT",
+      "code": "STOP_TRIGGERED",
+      "ticker": "KXA",
+      "detail": {
+        "proceedsNow": 468,
+        "qty": 6,
+        "stopRef": "474/6"
+      }
+    },
+    {
+      "seq": 14,
+      "atMs": 1767268830000,
+      "kind": "COMMAND",
+      "code": "DISPATCHED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000002",
+        "side": "SELL",
+        "qty": 6,
+        "limitPriceCents": 76
+      }
+    },
+    {
+      "seq": 15,
+      "atMs": 1767268830100,
+      "kind": "FILL_APPLIED",
+      "code": "SELL_FILL",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000002",
+        "qty": 2,
+        "priceCents": 78,
+        "feeCents": 2
+      }
+    },
+    {
+      "seq": 16,
+      "atMs": 1767268830200,
+      "kind": "EXIT",
+      "code": "EXIT_RETRY_WAIT",
+      "ticker": "KXA",
+      "detail": {
+        "ownedQty": 4,
+        "retryAfterMs": 1767268832200
+      }
+    },
+    {
+      "seq": 17,
+      "atMs": 1767268831000,
+      "kind": "EXIT",
+      "code": "EXIT_LATCH_HELD",
+      "ticker": "KXA",
+      "detail": {
+        "bestYesBid": 85,
+        "note": "rebound to 85¢ — latch held, retry window not elapsed"
+      }
+    },
+    {
+      "seq": 18,
+      "atMs": 1767268831500,
+      "kind": "FILL_DUPLICATE",
+      "code": "FILL_DUPLICATE",
+      "ticker": "KXA",
+      "detail": {
+        "fillId": "ord-000002-f1"
+      }
+    },
+    {
+      "seq": 19,
+      "atMs": 1767268832200,
+      "kind": "COMMAND",
+      "code": "DISPATCHED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000003",
+        "side": "SELL",
+        "qty": 4,
+        "limitPriceCents": 83
+      }
+    },
+    {
+      "seq": 20,
+      "atMs": 1767268832300,
+      "kind": "BLOCK",
+      "code": "EXIT_SELL_UNKNOWN",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000003",
+        "note": "no further sells until reconciled"
+      }
+    },
+    {
+      "seq": 21,
+      "atMs": 1767268832300,
+      "kind": "COMMAND",
+      "code": "RECONCILE_REQUESTED",
+      "ticker": "KXA",
+      "detail": {
+        "orderId": "ord-000003",
+        "write": false
+      }
+    },
+    {
+      "seq": 22,
+      "atMs": 1767268835000,
+      "kind": "HALT",
+      "code": "LOSS_EVALUATED",
+      "detail": {
+        "L": 328,
+        "dailyLossCents": 4,
+        "haltThresholdCents": 2500
+      }
+    },
+    {
+      "seq": 23,
+      "atMs": 1767268840000,
+      "kind": "MODE",
+      "code": "MODE_CHANGED",
+      "detail": {
+        "from": "LIVE",
+        "to": "EXIT_ONLY",
+        "by": "OPERATOR PAUSE"
+      }
+    }
+  ]
+}</script>
+<script>
+const BASE = JSON.parse(document.getElementById('snapshot').textContent);
+const DESC = {
+  a: 'Dark operator console · hairline borders · monospace numerals · one indigo accent. Best for long monitoring sessions.',
+  b: 'Light, typographic, black-on-white with 1px shadow borders · Geist + Geist Mono. Best for reviewers & screenshots. (Recommended)',
+  c: 'Fintech feel · soft rounded tiles · big money numerals · single confident blue. Best for stakeholder demos.'
+};
+let theme = 'b', state = 'normal', tab = 'audit', sortKey = 'seq', sortDir = 1, fKind = '', fText = '';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = c => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const cents = (p, q) => (p / q).toFixed(2) + '¢';
+const time = ms => new Date(ms).toISOString().slice(11, 23);
+const modeCls = m => ({LIVE:'live', EXIT_ONLY:'warn', STOPPING:'stopping', OFF:'off', DEMO:'demo'}[m]);
+const exitCls = s => ({WATCHING:'off', LATCHED:'danger', SELL_PENDING:'info', SELL_UNKNOWN:'danger', RETRY_WAIT:'warn', BLOCKED_NO_BIDS:'warn', BLOCKED_STALE_BOOK:'warn', CLOSED:'off'}[s]);
+const pct = (a, b) => Math.min(100, Math.round(a / b * 100));
+const barColor = p => p >= 100 ? 'var(--danger)' : p >= 80 ? 'var(--warn)' : 'var(--primary)';
+
+function variant() {
+  const s = structuredClone(BASE);
+  if (state === 'halted') {
+    s.riskHalt = {halted: true, atMs: s.generatedAtMs - 2000, lossCents: 2500, thresholdCents: 2500};
+    s.loss = {...s.loss, C: 40000, L: 7500, dailyLossCents: 2500};
+    s.cash.cashCents = 40000; s.cash.freeCents = 40000;
+    s.entryBlockReasons.unshift({scope:'GLOBAL', code:'RISK_HALTED', message:'Verified daily loss $25.00 ≥ 5% of E0 ($25.00). Sticky: restart, price recovery or deposit cannot clear it.'});
+    s.audit.push({seq: s.audit.length + 1, atMs: s.generatedAtMs - 2000, kind:'HALT', code:'HALT_TRIGGERED', detail:{lossCents:2500, thresholdCents:2500, E0:50000, F:0, C:40000, L:7500}});
+  }
+  if (state === 'recovery') {
+    s.recovery = {resumeRequired: true, reason: 'Engine restored from state.json; 1 intent marked UNKNOWN'};
+    s.entryBlockReasons.unshift({scope:'GLOBAL', code:'RECOVERY_RESUME_REQUIRED', message:'Restored from disk — explicit operator RESUME required before any new entry.'});
+    s.audit.push({seq: s.audit.length + 1, atMs: s.generatedAtMs + 5000, kind:'RECOVERY', code:'MARKED_UNKNOWN_ON_RESTORE', ticker:'KXA', detail:{orderId:'ord-000003', resent:false}});
+  }
+  return s;
+}
+
+function render() {
+  document.body.dataset.theme = theme;
+  $('#desc').textContent = DESC[theme];
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === theme));
+  document.querySelectorAll('#stateSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === state));
+  const s = variant();
+  const q = s.quota, c = s.cash, e = s.exposure;
+  const qp = pct(q.filledBuysToday + q.pendingEntrySlots, q.max);
+  const ep = pct(e.totalCents, e.totalCapCents);
+
+  let h = `
+  <header class="top">
+    <div>
+      <h1>Kairos · Simulation status</h1>
+      <div class="meta">fixture <span class="num">${esc(s.source.fixture)}</span> · generated <span class="num">${time(s.generatedAtMs)}Z</span> · engine <span class="num">${esc(s.source.engineVersion)}</span> · read-only</div>
+    </div>
+    <div class="badges">
+      <span class="pill sim">Simulated</span>
+      <span class="pill st ${modeCls(s.mode)}"><span class="dot"></span>${s.mode.replace('_', '-')}</span>
+      ${s.riskHalt.halted ? '<span class="pill st danger"><span class="dot"></span>Risk halted</span>' : ''}
+    </div>
+  </header>`;
+
+  if (s.riskHalt.halted) h += `<div class="alert"><div class="ic">!</div><div><b>Risk halt active — new buys blocked</b><span>Daily loss <span class="num">${usd(s.riskHalt.lossCents)}</span> ≥ threshold <span class="num">${usd(s.riskHalt.thresholdCents)}</span> at ${time(s.riskHalt.atMs)}Z. Latched exits continue; untriggered positions are not sold.</span></div></div>`;
+  if (s.recovery.resumeRequired) h += `<div class="alert warn"><div class="ic">⟳</div><div><b>Recovery: operator RESUME required</b><span>${esc(s.recovery.reason)}</span></div></div>`;
+
+  h += `<div class="grid">
+    <div class="card kpi span3"><div class="label">Cash (C)</div><div class="v num">${usd(c.cashCents)}</div><div class="cap">D ${usd(c.openingCashDCents)} frozen · per-buy ${usd(c.perBuyLimitCents)}</div></div>
+    <div class="card kpi span3"><div class="label">Reserved</div><div class="v num">${usd(c.reservedCents)}</div><div class="cap">${s.openIntents.filter(i => i.side === 'BUY').length} open buy intents</div></div>
+    <div class="card kpi span3"><div class="label">Free cash</div><div class="v num">${usd(c.freeCents)}</div><div class="cap">gross buy spend today ${usd(c.grossBuySpendTodayCents)}</div></div>
+    <div class="card kpi span3"><div class="label">Filled buys today</div><div class="v num">${q.filledBuysToday}<span class="dim" style="font-size:.55em"> / ${q.max}</span></div><div class="bar"><i style="width:${qp}%;background:${barColor(qp)}"></i></div><div class="cap">+${q.pendingEntrySlots} pending slots</div></div>
+
+    <div class="card span7"><div class="label">Entry-block reasons <small>${s.entryBlockReasons.length} active</small></div>
+      <ul class="reasons">${s.entryBlockReasons.map(r => `<li><span class="code">${r.code}</span><span class="scope">${r.scope}${r.ticker ? ' · ' + r.ticker : ''}</span><div class="msg">${esc(r.message)}</div></li>`).join('')}</ul>
+    </div>
+    <div class="card span5"><div class="label">Exposure & loss <small>cost-based</small></div>
+      <div class="ex-row"><div class="ex-head"><span>Total</span><span class="num">${usd(e.totalCents)} / ${usd(e.totalCapCents)}</span></div><div class="bar"><i style="width:${ep}%;background:${barColor(ep)}"></i></div></div>
+      ${e.byGame.map(g => { const p = pct(g.cents, g.capCents); return `<div class="ex-row"><div class="ex-head"><span>Game ${g.gameId}</span><span class="num">${usd(g.cents)} / ${usd(g.capCents)}</span></div><div class="bar"><i style="width:${p}%;background:${barColor(p)}"></i></div></div>`; }).join('')}
+      <div class="ex-row"><div class="ex-head"><span>Contract slots</span><span class="num">${e.activeSlots} / ${e.maxSlots}</span></div></div>
+      <div class="ex-row"><div class="ex-head"><span>Daily loss</span><span class="num" style="color:${s.loss.dailyLossCents >= s.loss.haltThresholdCents ? 'var(--danger)' : 'inherit'}">${s.loss.dailyLossCents == null ? '— (no fresh L)' : usd(s.loss.dailyLossCents)} / ${usd(s.loss.haltThresholdCents)}</span></div>
+        <div class="cap dim num" style="font-size:11.5px;margin-top:4px">max(0, E0 ${usd(s.loss.E0)} + F ${usd(s.loss.F)} − C ${usd(s.loss.C)} − L ${s.loss.L == null ? '—' : usd(s.loss.L)})</div></div>
+    </div>
+
+    <div class="card span12"><div class="label">Positions <small>stop = B(q) &lt; B_entry(q), strict</small></div>
+      <div class="tablewrap"><table><thead><tr><th>Ticker</th><th>Game</th><th class="r">Held</th><th class="r">Entry qty</th><th class="r">Stop ref (B_entry)</th><th class="r">Last mark</th><th>Exit state</th><th class="r">Sold</th></tr></thead><tbody>
+      ${s.positions.map(p => `<tr><td><span class="tick"><span class="avatar">${p.ticker.slice(-2)}</span>${p.ticker}</span></td><td>${p.gameId}</td><td class="r num">${p.heldQty}</td><td class="r num">${p.entryQty}</td><td class="r num">${cents(p.stopRef.proceedsCents, p.stopRef.qty)} <span class="dim">(${p.stopRef.proceedsCents}/${p.stopRef.qty})</span></td><td class="r num">${p.lastMark ? cents(p.lastMark.proceedsCents, p.lastMark.qty) + (p.lastMark.fresh ? '' : ' <span class="dim">stale</span>') : '—'}</td><td><span class="pill st ${exitCls(p.exitState)}" style="height:22px;font-size:11px">${p.exitState}</span></td><td class="r num">${p.soldQty}</td></tr>`).join('') || '<tr><td colspan="8" class="dim">No positions</td></tr>'}
+      </tbody></table></div>
+    </div>
+
+    <div class="card span12">
+      <div class="tabs" id="tabs">
+        <button data-v="audit" class="${tab === 'audit' ? 'on' : ''}">Audit trace (${s.audit.length})</button>
+        <button data-v="intents" class="${tab === 'intents' ? 'on' : ''}">Open intents (${s.openIntents.length})</button>
+        <button data-v="commands" class="${tab === 'commands' ? 'on' : ''}">Commands (${s.commands.length})</button>
+      </div>
+      <div id="tabBody">${tabBody(s)}</div>
+    </div>
+  </div>
+  <footer>Design preview · data = design/sample-snapshot.json · read-only panel, no controls</footer>`;
+  $('#app').innerHTML = h;
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
+  const fk = $('#fKind'), ft = $('#fText');
+  if (fk) fk.onchange = () => { fKind = fk.value; render(); };
+  if (ft) { ft.oninput = () => { fText = ft.value; const pos = ft.selectionStart; render(); const n = $('#fText'); n.focus(); n.setSelectionRange(pos, pos); }; }
+  document.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; render(); });
+}
+
+function tabBody(s) {
+  if (tab === 'intents') {
+    return `<div class="tablewrap"><table><thead><tr><th>Intent</th><th>Order</th><th>Side</th><th>Ticker</th><th>Status</th><th class="r">Planned</th><th class="r">Filled</th><th class="r">Reserved</th></tr></thead><tbody>
+    ${s.openIntents.map(i => `<tr><td class="num">${i.intentId}</td><td class="num">${i.orderId}</td><td>${i.side}</td><td>${i.ticker}</td><td><span class="pill st ${i.status === 'UNKNOWN' ? 'danger' : 'info'}" style="height:22px;font-size:11px">${i.status}</span></td><td class="r num">${i.plannedQty}</td><td class="r num">${i.verifiedFilledQty}</td><td class="r num">${usd(i.reservedRemainingCents)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if (tab === 'commands') {
+    return `<div class="tablewrap"><table><thead><tr><th>Command</th><th>Type</th><th>Ledger</th><th>Order</th><th>Side</th><th class="r">Qty</th><th class="r">Limit</th><th>Issued</th></tr></thead><tbody>
+    ${s.commands.map(c => `<tr><td class="num">${c.commandId}</td><td><span class="code">${c.type}</span></td><td>${c.ledger || '<span class="dim">read-only</span>'}</td><td class="num">${c.orderId}</td><td>${c.side || '—'}</td><td class="r num">${c.qty ?? '—'}</td><td class="r num">${c.limitPriceCents != null ? c.limitPriceCents + '¢' : '—'}</td><td class="num">${time(c.issuedAtMs)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  const kinds = [...new Set(s.audit.map(a => a.kind))];
+  let rows = s.audit.filter(a => (!fKind || a.kind === fKind) && (!fText || JSON.stringify(a).toLowerCase().includes(fText.toLowerCase())));
+  rows.sort((x, y) => { const a = x[sortKey] ?? '', b = y[sortKey] ?? ''; return (a > b ? 1 : a < b ? -1 : 0) * sortDir; });
+  const arrow = k => sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : '';
+  return `<div class="filters"><select id="fKind"><option value="">All kinds</option>${kinds.map(k => `<option ${k === fKind ? 'selected' : ''}>${k}</option>`).join('')}</select><input id="fText" placeholder="Search code, ticker, order…" value="${esc(fText)}"><span class="count">${rows.length} rows</span></div>
+  <div class="tablewrap"><table><thead><tr><th data-k="seq">#${arrow('seq')}</th><th data-k="atMs">Time (UTC)${arrow('atMs')}</th><th data-k="ticker">Ticker${arrow('ticker')}</th><th data-k="kind">Kind${arrow('kind')}</th><th data-k="code">Code${arrow('code')}</th><th>Detail</th></tr></thead><tbody>
+  ${rows.map(a => `<tr><td class="num dim">${a.seq}</td><td class="num">${time(a.atMs)}</td><td>${a.ticker || '<span class="dim">—</span>'}</td><td class="dim">${a.kind}</td><td><span class="code">${a.code}</span></td><td class="dim num" style="font-size:12px;white-space:normal;min-width:260px;padding:6px 10px">${esc(Object.entries(a.detail).map(([k, v]) => k + '=' + v).join('  '))}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => { theme = b.dataset.v; render(); });
+document.querySelectorAll('#stateSeg button').forEach(b => b.onclick = () => { state = b.dataset.v; render(); });
+const hash = location.hash.replace('#', ''); if (['a', 'b', 'c'].includes(hash)) theme = hash;
+render();
+</script>
+</body>
+</html>

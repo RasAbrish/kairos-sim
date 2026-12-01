@@ -1,0 +1,16 @@
+{
+  "name": "@kairos/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Authoritative types, risk config and zod boundary schemas (events, commands, state, snapshot, fixtures).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

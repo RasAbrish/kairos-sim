@@ -1,0 +1,88 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**/*.{ts,tsx,js,mjs,cjs,json,jsonc,css}", "!blueprint", "!out", "!.claude", "!**/pnpm-lock.yaml"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/contracts/src/types.ts", "packages/contracts/src/config.ts"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": ["packages/**", "apps/replay/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "http": "No network at runtime (CLAUDE.md hard rule).",
+                  "https": "No network at runtime (CLAUDE.md hard rule).",
+                  "http2": "No network at runtime (CLAUDE.md hard rule).",
+                  "net": "No network at runtime (CLAUDE.md hard rule).",
+                  "tls": "No network at runtime (CLAUDE.md hard rule).",
+                  "dgram": "No network at runtime (CLAUDE.md hard rule).",
+                  "node:http": "No network at runtime (CLAUDE.md hard rule).",
+                  "node:https": "No network at runtime (CLAUDE.md hard rule).",
+                  "node:http2": "No network at runtime (CLAUDE.md hard rule).",
+                  "node:net": "No network at runtime (CLAUDE.md hard rule).",
+                  "node:tls": "No network at runtime (CLAUDE.md hard rule).",
+                  "node:dgram": "No network at runtime (CLAUDE.md hard rule).",
+                  "ws": "No network at runtime (CLAUDE.md hard rule).",
+                  "axios": "No network at runtime (CLAUDE.md hard rule).",
+                  "undici": "No network at runtime (CLAUDE.md hard rule).",
+                  "node-fetch": "No network at runtime (CLAUDE.md hard rule)."
+                }
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "No network at runtime (CLAUDE.md hard rule).",
+                  "XMLHttpRequest": "No network at runtime (CLAUDE.md hard rule).",
+                  "WebSocket": "No network at runtime (CLAUDE.md hard rule).",
+                  "EventSource": "No network at runtime (CLAUDE.md hard rule)."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

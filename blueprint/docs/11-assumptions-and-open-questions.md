@@ -1,0 +1,37 @@
+# 11 · Assumptions (implemented) & Open Questions (for the owner)
+
+Copy the assumptions list into README → "Assumptions". Questions feed Note A.
+
+## Assumptions we implement
+| #   | Assumption                                                                                                | Rationale                                                     |
+| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| A1  | `now = event.receivedAtMs` during replay; age = `now − executedAtMs`                                      | injected clock, deterministic                                 |
+| A2  | Arm window inclusive at `+60000`                                                                          | brief: "valid crossing exactly at arm expiry"                 |
+| A3  | Cooldown starts at the skip/terminal/close time `now`; a new low must have `executedAtMs ≥ cooldownUntil` | "require a new low after cooldown"                            |
+| A4  | Daily gross buy cap defaults to `100 × perBuyLimit = D`                                                   | brief names the constraint but gives no number (Q1)           |
+| A5  | Entry book = the latest fresh book at admission time; persisted by id                                     | "persist that fresh pre-submission book"                      |
+| A6  | B_entry is fixed once the entry intent closes (no top-ups ⇒ entryQty final)                               | "B_entry is neither purchase price nor a trailing high"       |
+| A7  | Count/spend attributed to the UTC day of fill `executedAtMs`; order counted once                          | rollover note B                                               |
+| A8  | Remaining cost/fees after partial sale = `ceil(total × owned / entryQty)`                                 | conservative exposure                                         |
+| A9  | Valuation L fresh iff `now − asOfMs ≤ 2000`; stale L ⇒ no halt evaluation, audited                        | never assume L                                                |
+| A10 | STOP: LIVE/EXIT_ONLY → STOPPING; STOPPING → OFF when no open orders; no-op elsewhere                      | brief defines STOPPING permissions only                       |
+| A11 | RESUME: clears recovery gate; EXIT_ONLY → LIVE only if not halted; no-op otherwise                        | halt is sticky                                                |
+| A12 | Restart always sets `resumeRequired = true`                                                               | "explicit simulated resume before new entries after recovery" |
+| A13 | DEMO emits no PRODUCTION writes; demo-ledger trading itself is **not implemented** (disclosed)            | out of scope                                                  |
+| A14 | Over-fill (fill qty would exceed planned/owned) is rejected `INVALID_EVENT` and audited, never applied    | safety                                                        |
+| A15 | Sell IOC qty = owned − in-flight; only one sell intent in flight per position                             | prevents overselling                                          |
+| A16 | `seenEventIds` bounded ring of 10 000; seq checks make older replays fail anyway                          | memory bound                                                  |
+| A17 | A replayed fill is audited `kind: FILL_DUPLICATE`, `code: DUPLICATE_EVENT` (types.ts has `FILL_DUPLICATE` only as an `AuditKind`, not a code; `design/sample-snapshot.json` uses it as a code) | keeps types.ts verbatim; "every skip/block carries exactly one ReasonCode" |
+
+## Open questions (ask before a real implementation)
+| # | Question |
+|---|---|
+| Q1 | What is the daily gross buy-spend cap, and is it fee-inclusive? |
+| Q2 | Is D the opening **total** cash or **free** cash (net of carried reservations) at midnight? |
+| Q3 | Should a fill executed before midnight but received after count against the earlier day's quota after that day has closed? |
+| Q4 | What is the authoritative valuation source for L and its max age? Which depth/haircut? |
+| Q5 | Does STOP need to cancel open SELL orders too, and what ends STOPPING? |
+| Q6 | Can an operator clear RISK_HALTED (and with what audit/approval), or only a new day? |
+| Q7 | Exact fee schedule and rounding in production (the 1¢/contract is mock only). |
+| Q8 | Ownership: how do we distinguish bot-owned from manually-traded contracts in the same account? |
+| Q9 | Contradictions found in the source Scenario 1 PDF (see Note A). |

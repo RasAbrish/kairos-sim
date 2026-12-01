@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+# exports: only the committed representative trace is a deliverable
+out/*
+!out/representative/
+# never commit secrets (none exist; belt and braces)
+.env
+.env.*
