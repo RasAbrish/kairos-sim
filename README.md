@@ -18,6 +18,10 @@ Every buy is guarded, every skip has exactly one reason, money is integer cents,
 > ⚠️ **Simulation only.** Not connected to any exchange; no credentials, no network at runtime, no deployment.
 > "LIVE" is only a simulated mode name. **Not production-ready**: see [Known limitations](#-known-limitations) and Note B §B.5.
 
+> 👤 **Built by me, assisted by AI.** I set the scope and safety rules, directed every phase, made the product
+> decisions, and reviewed all code, tests and docs (about 1 hour of review). Claude Code was my assistant and
+> generated most of the code from my instructions. Details: [Authorship & AI assistance](#-authorship--ai-assistance).
+
 <img src="docs/images/panel-light.png" alt="Read-only status panel, light theme" width="49%" />
 <img src="docs/images/panel-dark.png" alt="Read-only status panel, dark theme" width="49%" />
 
@@ -26,6 +30,7 @@ Every buy is guarded, every skip has exactly one reason, money is integer cents,
 ---
 
 ## 📚 Contents
+- [👤 Authorship & AI assistance](#-authorship--ai-assistance)
 - [🚀 Quick start](#-quick-start)
 - [🎬 How to demo it](#-how-to-demo-it)
 - [🧰 Tech stack](#-tech-stack)
@@ -40,6 +45,21 @@ Every buy is guarded, every skip has exactly one reason, money is integer cents,
 - [⏱️ Time spent](#️-time-spent)
 - [⚠️ Known limitations](#-known-limitations)
 - [📦 Deliverables](#-deliverables)
+
+---
+
+## 👤 Authorship & AI assistance
+
+| | Me (the candidate) | Claude Code (AI assistant) |
+|---|---|---|
+| 🎯 Scope & rules | prepared the planning pack and the project rules (`CLAUDE.md`): hard safety rules, one test per AC, phase-by-phase gates | followed them |
+| 🧭 Direction | started and accepted each phase P0–P8 only after its gate was green | implemented each phase as directed |
+| 💻 Code & tests | reviewed every module and test; asked for changes after reviewing the panel | generated most of the code and tests |
+| 🧠 Decisions | Note A from the brief alone; panel layout, filters, theme picker and row details; removed a login/deploy version that broke the brief's boundaries; implemented rollover; kept the DEMO ledger disclosed | proposed assumptions A17–A32 where the spec was silent, for my review |
+| 📝 Docs | own Notes A and B and this README; checked the numbers | drafted the text and re-derived the arithmetic by script |
+| 🔍 Review | about 1 hour reviewing all code, tests, assumptions and notes | n/a |
+
+Full disclosure, including how every AI contribution was validated: [`docs/AI-DISCLOSURE.md`](docs/AI-DISCLOSURE.md).
 
 ---
 
@@ -88,6 +108,8 @@ Replay exit codes: `0` ok · `1` invalid fixture (zod issues printed) · `2` inv
 To try Node 24 without installing it system-wide: `pnpm runtime set node 24` (pins it in `devEngines`).
 </details>
 
+> 👤 **My part:** I run this exact sequence myself; it needs nothing but Node and pnpm.
+
 ---
 
 ## 🎬 How to demo it
@@ -100,6 +122,8 @@ The brief asks for a local prototype ("a hosted site is not required"), so the d
 4. 🌙 **Midnight rollover:** `pnpm replay:rollover` shows a buy filling 2 before and 4 after midnight: day 1 counts it, the new day opens at D = C = $498.38 (VERIFIED), the remaining 4 debit day 2 without a new slot, and day 2's own buy is counted as its first.
 5. 🔁 **Restart safety:** `pnpm replay fixtures/scenarios/representative-day.json --out out/restart --restart-at bk-a-5` saves `state.json` mid-day, rebuilds the engine from it and finishes the day; the snapshot's `recovery` block shows RESUME is required before new entries (any order still open at the restart point would come back UNKNOWN, as T5 tests).
 6. 🎥 Optional: record those steps as the two-minute screen recording the brief mentions.
+
+> 👤 **My part:** I run this demo myself in the walkthrough and for the recording, locally, because the brief says a hosted site is not required.
 
 ---
 
@@ -126,6 +150,8 @@ The brief asks for a local prototype ("a hosted site is not required"), so the d
 
 The admission gate is ~20 lines of our own code (a promise-chain mutex), with no mutex library. Money is plain integers.
 pnpm's minimum-release-age policy is left on with no exceptions.
+
+> 👤 **My part:** I reviewed every dependency against its stated purpose; nothing here talks to a network at runtime.
 
 ---
 
@@ -180,6 +206,8 @@ stateDiagram-v2
   note right of OFF: no writes at all
 ```
 
+> 👤 **My part:** the architecture comes from my planning pack; I reviewed the implementation against it, including the write-ahead gate that T4-02 proves.
+
 ---
 
 ## 🗂️ Project map
@@ -203,6 +231,8 @@ kairos-sim/
 └── blueprint/            📐 the brief, requirements, acceptance criteria and design options
 ```
 
+> 👤 **My part:** I reviewed each package and can walk through any module in the walkthrough.
+
 ---
 
 ## 📈 The representative day
@@ -223,6 +253,8 @@ kairos-sim/
 
 Final state: cash **$496.68** (= 500.00 − 4.86 + 1.54), reserved $0.00, 4 contracts held, stop reference 79.00¢ (474/6).
 
+> 👤 **My part:** I checked these replayed numbers against the fixture's `expected` block.
+
 ---
 
 ## 🖥️ The status panel
@@ -238,6 +270,8 @@ Final state: cash **$496.68** (= 500.00 − 4.86 + 1.54), reserved $0.00, 4 cont
 | 🔒 Read-only by construction | no forms, no write controls; the only request is `GET /snapshot.json`, and a test enforces it |
 | 🧷 Contract-checked | the snapshot is zod-validated; an invalid file shows the issue paths instead of data |
 
+> 👤 **My part:** I tested the panel in the browser and asked for the full-width layout, equal card heights, shadcn-style filters, the theme picker and the row details (A31).
+
 ---
 
 ## 🧪 Testing
@@ -250,6 +284,8 @@ Final state: cash **$496.68** (= 500.00 − 4.86 + 1.54), reserved $0.00, 4 cont
 - 💾 **Persistence:** T3-10 / T5-* round-trip a real `state.json` in a temp directory.
 - 🖥️ **Panel:** renders the real export, checks read-only rules, the error state, the theme picker and the details sheet.
 - 📏 Coverage of `packages/engine/src/core`: **98 % lines, 90 % branches**.
+
+> 👤 **My part:** I required one test per acceptance row and a green gate before every phase, and I reviewed the results.
 
 ---
 
@@ -264,10 +300,12 @@ Final state: cash **$496.68** (= 500.00 − 4.86 + 1.54), reserved $0.00, 4 cont
 | 🔁 Never resend after an unknown outcome | restore pass + `SELL_UNKNOWN` / `UNKNOWN_ORDER_ON_CONTRACT` guards |
 | 🗝️ No secrets in the repo | `check:no-network` fails on any `.env*` file; `.gitignore` excludes them |
 
+> 👤 **My part:** these are my hard rules from `CLAUDE.md`; the checks below fail the build if one is broken.
+
 ---
 
 ## 📝 Assumptions
-Implemented assumptions: A1–A16 come from the plan, and A17–A32 were added during implementation. Each one has a test where it changes behaviour.
+Implemented assumptions: A1–A16 come from my plan, and A17–A32 were proposed during implementation where the spec was silent; I reviewed and accepted each one. Each has a test where it changes behaviour.
 Open questions for the owner (Q1–Q9) are in [`blueprint/docs/11-assumptions-and-open-questions.md`](blueprint/docs/11-assumptions-and-open-questions.md); the main ones are in Note A §A.2.
 
 <details>
@@ -310,6 +348,8 @@ Open questions for the owner (Q1–Q9) are in [`blueprint/docs/11-assumptions-an
 
 </details>
 
+> 👤 **My part:** I reviewed all 32 assumptions and the open questions, and I can defend each choice.
+
 ---
 
 ## ✅ Checklist (T1–T6)
@@ -334,12 +374,22 @@ Totals: **248 passed, 1 expected failure (T4-02)**.
 **Node 24.23.0** and **Node 22.23.5**, with byte-identical `snapshot.json` / `trace.jsonl` on both. After the later
 additions (theme picker, row details, then the rollover) it was re-run on Node 22.23.5 only; the representative export is unchanged.
 
+> 👤 **My part:** I decided to implement the optional rollover and to keep the DEMO ledger as a disclosed omission rather than change the authoritative contract.
+
 ---
 
 ## ⏱️ Time spent
-Phase by phase in [`docs/TIME-LOG.md`](docs/TIME-LOG.md). Agent working time across P0–P8 is about one hour
-(the sum of the phase rows); wall-clock from first read to final commit was about 1 h 40 min, including pauses between
-phases. **TODO (candidate):** add your own review / walkthrough-preparation time.
+Phase by phase in [`docs/TIME-LOG.md`](docs/TIME-LOG.md).
+
+| Part | Time |
+|---|---|
+| Directed build P0–P8 (AI-assisted) | about 1 h of phase work (1 h 40 min wall clock with pauses) |
+| Panel fixes, README and GitHub setup | about 40 min |
+| UTC-midnight rollover | about 22 min |
+| 👤 My review of all code, tests, assumptions and docs | about 1 h |
+| **Total** | **about 3 h** of work (about 3 h 40 min wall clock), inside the brief's 4 h target |
+
+> 👤 **My part:** the review hour is my own; the rest is AI-assisted build time that I directed and accepted phase by phase.
 
 ---
 
@@ -358,6 +408,8 @@ phases. **TODO (candidate):** add your own review / walkthrough-preparation time
 - **Runtime:** verified on Linux only; macOS / Windows not tried (the JSON store's directory fsync is best-effort
   on platforms that cannot open a directory).
 
+> 👤 **My part:** I chose to disclose these openly rather than over-claim; each is a deliberate scope decision.
+
 ---
 
 ## 📦 Deliverables
@@ -369,3 +421,5 @@ phases. **TODO (candidate):** add your own review / walkthrough-preparation time
 - 🤖 AI and library disclosure: [`docs/AI-DISCLOSURE.md`](docs/AI-DISCLOSURE.md)
 - 🎨 UI design: [`DESIGN.md`](DESIGN.md) (option B); planning pack and brief: [`blueprint/`](blueprint/)
 - 🗺️ Architecture diagram: [`docs/diagrams/kairos-architecture.drawio`](docs/diagrams/kairos-architecture.drawio)
+
+> 👤 **My part:** Notes A and B are mine; the AI drafted the text and re-derived the arithmetic, and I checked the numbers.
