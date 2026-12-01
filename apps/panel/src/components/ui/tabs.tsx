@@ -20,8 +20,8 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
       className={cn(
         'cursor-pointer rounded-[6px] px-3 py-1.5 text-[13px] text-muted-foreground outline-none',
         'focus-visible:ring-2 focus-visible:ring-ring',
-        'data-[state=active]:bg-white data-[state=active]:text-foreground',
-        'data-[state=active]:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.06)]',
+        'data-[state=active]:bg-card data-[state=active]:text-foreground',
+        'data-[state=active]:shadow-[var(--shadow-border)]',
         className,
       )}
       {...props}

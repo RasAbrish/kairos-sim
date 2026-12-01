@@ -18,7 +18,7 @@ export function Alert({
     <div
       role="alert"
       style={style}
-      className="flex gap-3 rounded-[6px] border border-[color-mix(in_srgb,var(--c)_40%,white)] bg-card px-3.5 py-3"
+      className="flex gap-3 rounded-[6px] border border-[color-mix(in_srgb,var(--c)_40%,var(--pill-base))] bg-card px-3.5 py-3"
     >
       <span aria-hidden className="mt-0.5 text-[var(--c)]">
         {icon}

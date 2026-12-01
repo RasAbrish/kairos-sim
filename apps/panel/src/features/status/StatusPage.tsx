@@ -1,9 +1,12 @@
 import type { Snapshot } from '@kairos/contracts';
 import { OctagonX } from 'lucide-react';
+import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RowDetails } from '@/features/details/RowDetails';
+import type { Selection } from '@/features/details/related';
 import { SnapshotError, useSnapshot } from '@/lib/snapshot';
 import { AuditTable } from './AuditTable';
 import { CommandsTable, IntentsTable } from './IntentsAndCommands';
@@ -11,25 +14,28 @@ import { PositionsTable } from './PositionsTable';
 import { StatusAlerts, StatusHeader } from './StatusHeader';
 import { BlockReasonsCard, ExposureCard, KpiRow } from './SummaryCards';
 
-function DetailTabs({ snapshot: s }: { snapshot: Snapshot }) {
+type SelectProps = { selection: Selection | null; onSelect: (s: Selection) => void };
+
+function DetailTabs({ snapshot: s, ...sel }: { snapshot: Snapshot } & SelectProps) {
   return (
     <Card>
       <Tabs defaultValue="audit">
-        <div data-ui-control>
+        <div data-ui-control className="flex flex-wrap items-center justify-between gap-2">
           <TabsList aria-label="Details">
             <TabsTrigger value="intents">Open intents ({s.openIntents.length})</TabsTrigger>
             <TabsTrigger value="audit">Audit trace ({s.audit.length})</TabsTrigger>
             <TabsTrigger value="commands">Commands ({s.commands.length})</TabsTrigger>
           </TabsList>
+          <span className="text-[12px] text-subtle-foreground">click any row for details</span>
         </div>
         <TabsContent value="intents">
-          <IntentsTable snapshot={s} />
+          <IntentsTable snapshot={s} {...sel} />
         </TabsContent>
         <TabsContent value="audit">
-          <AuditTable snapshot={s} />
+          <AuditTable snapshot={s} {...sel} />
         </TabsContent>
         <TabsContent value="commands">
-          <CommandsTable snapshot={s} />
+          <CommandsTable snapshot={s} {...sel} />
         </TabsContent>
       </Tabs>
     </Card>
@@ -38,23 +44,22 @@ function DetailTabs({ snapshot: s }: { snapshot: Snapshot }) {
 
 /** Pure presentation of a validated snapshot. Read-only by construction: it has no way to write. */
 export function StatusView({ snapshot }: { snapshot: Snapshot }) {
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const sel = { selection, onSelect: setSelection };
   return (
     <>
       <StatusHeader snapshot={snapshot} />
       <StatusAlerts snapshot={snapshot} />
       <div className="grid gap-4">
         <KpiRow snapshot={snapshot} />
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <BlockReasonsCard snapshot={snapshot} />
-          </div>
-          <div className="lg:col-span-5">
-            <ExposureCard snapshot={snapshot} />
-          </div>
+        <div className="grid items-stretch gap-4 lg:grid-cols-12">
+          <BlockReasonsCard snapshot={snapshot} className="lg:col-span-7" />
+          <ExposureCard snapshot={snapshot} className="lg:col-span-5" />
         </div>
-        <PositionsTable snapshot={snapshot} />
-        <DetailTabs snapshot={snapshot} />
+        <PositionsTable snapshot={snapshot} {...sel} />
+        <DetailTabs snapshot={snapshot} {...sel} />
       </div>
+      <RowDetails snapshot={snapshot} selection={selection} onSelect={setSelection} />
     </>
   );
 }
@@ -62,7 +67,7 @@ export function StatusView({ snapshot }: { snapshot: Snapshot }) {
 export function StatusPage() {
   const q = useSnapshot();
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-8">
+    <main className="mx-auto w-full max-w-[1920px] px-4 py-8 sm:px-8 2xl:px-12">
       {q.isPending && (
         <div role="status" className="grid gap-4" aria-busy="true" aria-label="Loading snapshot">
           <Skeleton className="h-10 w-80" />

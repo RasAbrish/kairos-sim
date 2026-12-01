@@ -32,6 +32,48 @@
   --status-danger: #cb2a2f;
   --status-info: #0068d6;
   --status-neutral: #666666;
+
+  /* UI-only additions: hover row, pill tint base, overlay and popover depth (DESIGN.md §6, §7). */
+  --hover: #f5f5f5;
+  --selected: #f0f0f0;
+  --pill-base: #ffffff;
+  --pill-mix: 9%;
+  --overlay: rgba(0, 0, 0, 0.25);
+  --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Dark theme: same roles, inverted surfaces; status hues lifted for contrast on dark cards. */
+:root[data-theme="dark"] {
+  --background: #0a0a0a;
+  --card: #151515;
+  --card-2: #0f0f0f;
+  --foreground: #ededed;
+  --muted-foreground: #a1a1a1;
+  --subtle-foreground: #7c7c7c;
+  --border: #2a2a2a;
+  --border-strong: #3e3e3e;
+  --primary: #ededed;
+  --primary-foreground: #0a0a0a;
+  --link: #52a8ff;
+  --ring: #ededed;
+  --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 2px 4px rgba(0, 0, 0, 0.4);
+
+  --status-live: #3fb950;
+  --status-warn: #e5a442;
+  --status-stopping: #fb8b4b;
+  --status-off: #a1a1a1;
+  --status-demo: #b48cf2;
+  --status-danger: #ff6369;
+  --status-info: #52a8ff;
+  --status-neutral: #a1a1a1;
+
+  --hover: #1d1d1d;
+  --selected: #232323;
+  --pill-base: #151515;
+  --pill-mix: 18%;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-popover: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 @theme inline {
@@ -48,6 +90,35 @@
   --color-ring: var(--ring);
   --font-sans: "Geist Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+}
+
+.sheet-in {
+  animation: sheet-in 150ms ease;
+}
+
+.pop-in {
+  animation: pop-in 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in,
+  .pop-in {
+    animation: none;
+  }
 }
 
 body {

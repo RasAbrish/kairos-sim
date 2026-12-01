@@ -14,7 +14,7 @@ export const TableHeader = (props: ComponentProps<'thead'>) => <thead {...props}
 export const TableBody = (props: ComponentProps<'tbody'>) => <tbody {...props} />;
 
 export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
-  return <tr className={cn('transition-colors duration-150 hover:bg-[#f5f5f5]', className)} {...props} />;
+  return <tr className={cn('transition-colors duration-150 hover:bg-[var(--hover)]', className)} {...props} />;
 }
 
 export function TableHead({ className, ...props }: ComponentProps<'th'>) {

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // The real replay export (zod-valid) and the design-time sample (has the A17 code deviation).
 import designSample from '../../../blueprint/design/sample-snapshot.json';
@@ -16,6 +16,8 @@ function serve(body: unknown) {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });
 
 describe('read-only status panel (R-DEL-02)', () => {
@@ -69,5 +71,63 @@ describe('read-only status panel (R-DEL-02)', () => {
     expect(await screen.findByText('snapshot.json does not match the UI contract')).toBeTruthy();
     expect(screen.getByText(/audit\.17\.code/)).toBeTruthy();
     expect(screen.queryByText('Mode: EXIT_ONLY')).toBeNull();
+  });
+
+  it('theme picker switches light / dark (UI-only, remembered locally, no extra fetch)', async () => {
+    const fetchMock = serve(exported);
+    render(<App />);
+    await screen.findByText('Mode: EXIT_ONLY');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(screen.getByRole('button', { name: 'Dark' }).getAttribute('aria-pressed')).toBe('true');
+    expect(window.localStorage.getItem('kairos-panel-theme')).toBe('dark');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('clicking a position row opens a read-only detail sheet with its commands and audit timeline', async () => {
+    const fetchMock = serve(exported);
+    render(<App />);
+    await screen.findByText('Mode: EXIT_ONLY');
+
+    const row = screen.getByText('KXA', { selector: 'td span' }).closest('tr');
+    if (row === null) throw new Error('position row missing');
+    fireEvent.click(row);
+
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByText('Position KXA')).toBeTruthy();
+    expect(within(sheet).getByText(/= 474¢ \/ 6/)).toBeTruthy();
+    for (const id of ['cmd-000001', 'cmd-000002', 'cmd-000003', 'cmd-000004'])
+      expect(within(sheet).getByRole('button', { name: `Command ${id}` })).toBeTruthy();
+
+    // Follow a link inside the sheet: the reconcile command is labelled read-only.
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Command cmd-000004' }));
+    expect(await screen.findByText('Command cmd-000004')).toBeTruthy();
+    expect(screen.getByText('Read-only status query sent to the simulated exchange')).toBeTruthy();
+
+    // Read-only by construction: no form, every control is a UI-only control, still one fetch.
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.querySelectorAll('form, input, textarea, select')).toHaveLength(0);
+    for (const b of dialog.querySelectorAll('button')) expect(b.getAttribute('type')).toBe('button');
+    expect(dialog.hasAttribute('data-ui-control')).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close details' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('clicking an audit row opens its detail fields and linked entries', async () => {
+    serve(exported);
+    render(<App />);
+    await screen.findByText('Mode: EXIT_ONLY');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open details: audit #9' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByText('Audit #9')).toBeTruthy();
+    expect(within(sheet).getByText('releasedCents')).toBeTruthy();
+    expect(within(sheet).getByRole('button', { name: 'Command cmd-000001' })).toBeTruthy();
   });
 });

@@ -1,5 +1,6 @@
 import type { Snapshot } from '@kairos/contracts';
 import { ShieldAlert, TriangleAlert } from 'lucide-react';
+import { ThemePicker } from '@/components/ThemePicker';
 import { Alert } from '@/components/ui/alert';
 import { StatusPill } from '@/components/ui/badge';
 import { formatCents, formatUtcTime } from '@/lib/format';
@@ -29,6 +30,8 @@ export function StatusHeader({ snapshot: s }: { snapshot: Snapshot }) {
             Risk halted
           </StatusPill>
         )}
+        <span aria-hidden className="mx-1 hidden h-5 w-px bg-border sm:block" />
+        <ThemePicker />
       </div>
     </header>
   );

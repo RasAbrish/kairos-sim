@@ -4,6 +4,7 @@ import { CodeChip } from '@/components/ui/badge';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { formatCents } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 function KpiCard({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
   return (
@@ -50,9 +51,9 @@ export function KpiRow({ snapshot: s }: { snapshot: Snapshot }) {
 }
 
 /** R-DEL-02: every reason a new BUY would be refused, with the engine's own message. */
-export function BlockReasonsCard({ snapshot: s }: { snapshot: Snapshot }) {
+export function BlockReasonsCard({ snapshot: s, className }: { snapshot: Snapshot; className?: string }) {
   return (
-    <Card>
+    <Card className={className}>
       <CardTitle hint={`${s.entryBlockReasons.length} active`}>Entry-block reasons</CardTitle>
       {s.entryBlockReasons.length === 0 ? (
         <p className="text-[13px] text-subtle-foreground">None: new entries are allowed when a valid signal crosses.</p>
@@ -76,10 +77,10 @@ export function BlockReasonsCard({ snapshot: s }: { snapshot: Snapshot }) {
 }
 
 /** Cost-based exposure (total + per game), contract slots, and the daily-loss inputs. */
-export function ExposureCard({ snapshot: s }: { snapshot: Snapshot }) {
+export function ExposureCard({ snapshot: s, className }: { snapshot: Snapshot; className?: string }) {
   const { exposure: e, loss } = s;
   return (
-    <Card>
+    <Card className={cn('flex flex-col', className)}>
       <CardTitle hint={`slots ${e.activeSlots} / ${e.maxSlots}`}>Exposure</CardTitle>
       <div className="flex justify-between text-[13px]">
         <span>Total</span>
@@ -99,7 +100,8 @@ export function ExposureCard({ snapshot: s }: { snapshot: Snapshot }) {
           <Progress value={g.cents} max={g.capCents} label={`Exposure ${g.gameId}`} />
         </div>
       ))}
-      <div className="mt-4 border-border border-t pt-3 text-[12.5px] text-muted-foreground">
+      <div aria-hidden className="min-h-4 flex-1" />
+      <div className="border-border border-t pt-3 text-[12.5px] text-muted-foreground">
         Daily loss{' '}
         <span className="num text-foreground">
           {loss.dailyLossCents === null ? 'n/a' : formatCents(loss.dailyLossCents)}

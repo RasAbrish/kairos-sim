@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-table';
 import { useState } from 'react';
 import { StatusPill } from '@/components/ui/badge';
+import type { Selection } from '@/features/details/related';
 import { formatCents, formatUtcMillis } from '@/lib/format';
 import { intentTone } from '@/lib/status';
 import { DataTable } from './DataTable';
@@ -31,7 +32,15 @@ const intentColumns = [
   ic.accessor('reservedRemainingCents', { header: 'Reserved', meta: numeric, cell: (c) => formatCents(c.getValue()) }),
 ];
 
-export function IntentsTable({ snapshot }: { snapshot: Snapshot }) {
+export function IntentsTable({
+  snapshot,
+  selection,
+  onSelect,
+}: {
+  snapshot: Snapshot;
+  selection: Selection | null;
+  onSelect: (s: Selection) => void;
+}) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const table = useReactTable({
     data: snapshot.openIntents,
@@ -41,7 +50,15 @@ export function IntentsTable({ snapshot }: { snapshot: Snapshot }) {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
-  return <DataTable table={table} empty="No open intents." />;
+  return (
+    <DataTable
+      table={table}
+      empty="No open intents."
+      onRowClick={(r) => onSelect({ kind: 'intent', intentId: r.intentId })}
+      isSelected={(r) => selection?.kind === 'intent' && selection.intentId === r.intentId}
+      rowLabel={(r) => `intent ${r.intentId}`}
+    />
+  );
 }
 
 const cc = createColumnHelper<Command>();
@@ -80,7 +97,15 @@ const commandColumns = [
 ];
 
 /** Every command the engine emitted (writes highlighted; RECONCILE is a read-only status query). */
-export function CommandsTable({ snapshot }: { snapshot: Snapshot }) {
+export function CommandsTable({
+  snapshot,
+  selection,
+  onSelect,
+}: {
+  snapshot: Snapshot;
+  selection: Selection | null;
+  onSelect: (s: Selection) => void;
+}) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const table = useReactTable({
     data: snapshot.commands,
@@ -92,5 +117,14 @@ export function CommandsTable({ snapshot }: { snapshot: Snapshot }) {
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize: 25 } },
   });
-  return <DataTable table={table} empty="No commands." paginate />;
+  return (
+    <DataTable
+      table={table}
+      empty="No commands."
+      paginate
+      onRowClick={(r) => onSelect({ kind: 'command', commandId: r.commandId })}
+      isSelected={(r) => selection?.kind === 'command' && selection.commandId === r.commandId}
+      rowLabel={(r) => `command ${r.commandId}`}
+    />
+  );
 }

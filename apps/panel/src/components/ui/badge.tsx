@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Status pill (DESIGN.md B): mono 12px uppercase, tinted background
- * `color-mix(status 9%, white)`, status-colored text; `outline` for unresolved states.
+ * `color-mix(status 9%, card)`, status-colored text; `outline` for unresolved states.
  */
 export function StatusPill({
   tone,
@@ -25,8 +25,8 @@ export function StatusPill({
       style={style}
       className={cn(
         'inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 font-mono font-semibold text-[12px] uppercase tracking-[0.02em]',
-        'bg-[color-mix(in_srgb,var(--c)_9%,white)] text-[var(--c)]',
-        outline && 'bg-white ring-1 ring-[color-mix(in_srgb,var(--c)_45%,white)]',
+        'bg-[color-mix(in_srgb,var(--c)_var(--pill-mix),var(--pill-base))] text-[var(--c)]',
+        outline && 'bg-card ring-1 ring-[color-mix(in_srgb,var(--c)_45%,var(--pill-base))]',
         className,
       )}
     >

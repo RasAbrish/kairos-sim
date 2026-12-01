@@ -9,6 +9,7 @@ import {
 import { useState } from 'react';
 import { StatusPill } from '@/components/ui/badge';
 import { Card, CardTitle } from '@/components/ui/card';
+import type { Selection } from '@/features/details/related';
 import { formatPerContract } from '@/lib/format';
 import { exitOutlined, exitTone } from '@/lib/status';
 import { DataTable } from './DataTable';
@@ -68,7 +69,15 @@ const columns = [
 ];
 
 /** R-DEL-02: held quantity, stop reference and exit state per position. */
-export function PositionsTable({ snapshot }: { snapshot: Snapshot }) {
+export function PositionsTable({
+  snapshot,
+  selection,
+  onSelect,
+}: {
+  snapshot: Snapshot;
+  selection: Selection | null;
+  onSelect: (s: Selection) => void;
+}) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const table = useReactTable({
     data: snapshot.positions,
@@ -80,8 +89,14 @@ export function PositionsTable({ snapshot }: { snapshot: Snapshot }) {
   });
   return (
     <Card>
-      <CardTitle hint="stop compares exact rationals; ¢ shown for display only">Positions</CardTitle>
-      <DataTable table={table} empty="No open positions." />
+      <CardTitle hint="click a row for its full history · ¢ shown for display only">Positions</CardTitle>
+      <DataTable
+        table={table}
+        empty="No open positions."
+        onRowClick={(r) => onSelect({ kind: 'position', ticker: r.ticker })}
+        isSelected={(r) => selection?.kind === 'position' && selection.ticker === r.ticker}
+        rowLabel={(r) => `position ${r.ticker}`}
+      />
     </Card>
   );
 }

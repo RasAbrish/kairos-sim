@@ -1,23 +1,32 @@
 import { flexRender, type Table as TanTable } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, PanelRightOpen } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 /**
  * Renders a TanStack table with shadcn table styling. The only interactive elements are UI-only:
- * column sort toggles and pagination (marked `data-ui-control`); nothing here can change engine state.
+ * column sort toggles, pagination and "open details" (marked `data-ui-control`); nothing here can
+ * change engine state.
  */
 export function DataTable<T>({
   table,
   empty,
   paginate = false,
+  onRowClick,
+  isSelected,
+  rowLabel,
 }: {
   table: TanTable<T>;
   empty: string;
   paginate?: boolean;
+  /** Opens the read-only detail sheet for a row. */
+  onRowClick?: (row: T) => void;
+  isSelected?: (row: T) => boolean;
+  rowLabel?: (row: T) => string;
 }) {
   const rows = table.getRowModel().rows;
-  const columns = table.getVisibleLeafColumns().length;
+  const clickable = onRowClick !== undefined;
+  const columns = table.getVisibleLeafColumns().length + (clickable ? 1 : 0);
   return (
     <div>
       <Table>
@@ -51,6 +60,11 @@ export function DataTable<T>({
                   </TableHead>
                 );
               })}
+              {clickable && (
+                <TableHead className="w-8">
+                  <span className="sr-only">Details</span>
+                </TableHead>
+              )}
             </tr>
           ))}
         </TableHeader>
@@ -63,7 +77,12 @@ export function DataTable<T>({
             </TableRow>
           ) : (
             rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                data-selected={isSelected?.(row.original) === true || undefined}
+                onClick={clickable ? () => onRowClick(row.original) : undefined}
+                className={cn(clickable && 'group cursor-pointer', 'data-[selected]:bg-[var(--selected)]')}
+              >
                 {row.getVisibleCells().map((cell) => {
                   const numeric = (cell.column.columnDef.meta as { numeric?: boolean } | undefined)?.numeric === true;
                   return (
@@ -72,6 +91,23 @@ export function DataTable<T>({
                     </TableCell>
                   );
                 })}
+                {clickable && (
+                  <TableCell className="w-8 pr-1 text-right">
+                    <span data-ui-control>
+                      <button
+                        type="button"
+                        aria-label={`Open details: ${rowLabel?.(row.original) ?? row.id}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRowClick(row.original);
+                        }}
+                        className="inline-flex cursor-pointer rounded-[6px] p-1 text-subtle-foreground opacity-60 outline-none group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <PanelRightOpen className="size-4" />
+                      </button>
+                    </span>
+                  </TableCell>
+                )}
               </TableRow>
             ))
           )}
