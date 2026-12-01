@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import designSample from '../../../blueprint/design/sample-snapshot.json';
 import exported from '../public/snapshot.json';
 import App from './App';
+import { pageItems } from './features/status/Pagination';
 
 function serve(body: unknown) {
   const fetchMock = vi.fn(
@@ -129,5 +130,34 @@ describe('read-only status panel (R-DEL-02)', () => {
     expect(within(sheet).getByText('Audit #9')).toBeTruthy();
     expect(within(sheet).getByText('releasedCents')).toBeTruthy();
     expect(within(sheet).getByRole('button', { name: 'Command cmd-000001' })).toBeTruthy();
+  });
+
+  it('every table has a pagination bar; the audit trace pages 25 at a time (29 entries)', async () => {
+    serve(exported);
+    render(<App />);
+    await screen.findByText('Mode: EXIT_ONLY');
+
+    // Positions and the default Audit tab each render a bar, even when everything fits on one page.
+    const bars = screen.getAllByRole('navigation', { name: 'Pagination' });
+    expect(bars).toHaveLength(2);
+    expect(bars[0]?.textContent).toContain('Showing 1–1 of 1 positions');
+    const audit = bars[1] as HTMLElement;
+    expect(audit.textContent).toContain('Showing 1–25 of 29 entries');
+    expect(within(audit).getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page');
+    expect((within(audit).getByRole('button', { name: 'Previous page' }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(within(audit).getByRole('button', { name: 'Next page' }));
+    expect(audit.textContent).toContain('Showing 26–29 of 29 entries');
+    expect((within(audit).getByRole('button', { name: 'Last page' }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(within(audit).getByRole('button', { name: 'Page 1' }));
+    expect(audit.textContent).toContain('Showing 1–25 of 29 entries');
+  });
+
+  it('page numbers collapse with gaps when there are many pages', () => {
+    expect(pageItems(0, 3)).toEqual([0, 1, 2]);
+    expect(pageItems(0, 10)).toEqual([0, 1, 'gap-end', 9]);
+    expect(pageItems(5, 10)).toEqual([0, 'gap-start', 4, 5, 6, 'gap-end', 9]);
+    expect(pageItems(9, 10)).toEqual([0, 'gap-start', 8, 9]);
   });
 });

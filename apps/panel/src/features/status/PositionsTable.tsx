@@ -2,6 +2,7 @@ import type { Snapshot } from '@kairos/contracts';
 import {
   createColumnHelper,
   getCoreRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   type SortingState,
   useReactTable,
@@ -86,6 +87,8 @@ export function PositionsTable({
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 10 } },
   });
   return (
     <Card>
@@ -93,6 +96,8 @@ export function PositionsTable({
       <DataTable
         table={table}
         empty="No open positions."
+        paginate
+        noun="positions"
         onRowClick={(r) => onSelect({ kind: 'position', ticker: r.ticker })}
         isSelected={(r) => selection?.kind === 'position' && selection.ticker === r.ticker}
         rowLabel={(r) => `position ${r.ticker}`}

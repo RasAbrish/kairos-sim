@@ -109,6 +109,7 @@ export function AuditTable({
         table={table}
         empty="No audit entries match the filters."
         paginate
+        noun="entries"
         onRowClick={(r) => onSelect({ kind: 'audit', seq: r.seq })}
         isSelected={(r) => selection?.kind === 'audit' && selection.seq === r.seq}
         rowLabel={(r) => `audit #${r.seq}`}

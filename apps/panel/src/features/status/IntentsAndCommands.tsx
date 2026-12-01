@@ -49,11 +49,15 @@ export function IntentsTable({
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 10 } },
   });
   return (
     <DataTable
       table={table}
       empty="No open intents."
+      paginate
+      noun="intents"
       onRowClick={(r) => onSelect({ kind: 'intent', intentId: r.intentId })}
       isSelected={(r) => selection?.kind === 'intent' && selection.intentId === r.intentId}
       rowLabel={(r) => `intent ${r.intentId}`}
@@ -122,6 +126,7 @@ export function CommandsTable({
       table={table}
       empty="No commands."
       paginate
+      noun="commands"
       onRowClick={(r) => onSelect({ kind: 'command', commandId: r.commandId })}
       isSelected={(r) => selection?.kind === 'command' && selection.commandId === r.commandId}
       rowLabel={(r) => `command ${r.commandId}`}

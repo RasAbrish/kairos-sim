@@ -1,7 +1,8 @@
 import { flexRender, type Table as TanTable } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, PanelRightOpen } from 'lucide-react';
+import { ArrowDown, ArrowUp, PanelRightOpen } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { Pagination } from './Pagination';
 
 /**
  * Renders a TanStack table with shadcn table styling. The only interactive elements are UI-only:
@@ -12,6 +13,7 @@ export function DataTable<T>({
   table,
   empty,
   paginate = false,
+  noun,
   onRowClick,
   isSelected,
   rowLabel,
@@ -19,6 +21,8 @@ export function DataTable<T>({
   table: TanTable<T>;
   empty: string;
   paginate?: boolean;
+  /** What a row is called in the pagination summary ("Showing 1–25 of 29 entries"). */
+  noun?: string;
   /** Opens the read-only detail sheet for a row. */
   onRowClick?: (row: T) => void;
   isSelected?: (row: T) => boolean;
@@ -113,31 +117,7 @@ export function DataTable<T>({
           )}
         </TableBody>
       </Table>
-      {paginate && table.getPageCount() > 1 && (
-        <div data-ui-control className="mt-3 flex items-center justify-end gap-2 text-[12px] text-muted-foreground">
-          <span className="num">
-            page {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
-          </span>
-          <button
-            type="button"
-            aria-label="Previous page"
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
-            className="rounded-[6px] p-1 shadow-[var(--shadow-border)] disabled:opacity-40"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next page"
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
-            className="rounded-[6px] p-1 shadow-[var(--shadow-border)] disabled:opacity-40"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
-      )}
+      {paginate && <Pagination table={table} noun={noun ?? 'rows'} />}
     </div>
   );
 }

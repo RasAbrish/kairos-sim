@@ -12,7 +12,7 @@ Every buy is guarded, every skip has exactly one reason, money is integer cents,
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-248_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-250_passing-6E9F18?logo=vitest&logoColor=white)
 ![Network](https://img.shields.io/badge/runtime_network-none-171717)
 
 > ⚠️ **Simulation only.** Not connected to any exchange; no credentials, no network at runtime, no deployment.
@@ -265,7 +265,7 @@ Final state: cash **$496.68** (= 500.00 − 4.86 + 1.54), reserved $0.00, 4 cont
 | 🚨 Alerts | sticky risk halt and "RESUME required after restart", stated plainly |
 | 📊 Exposure | total and per-game progress against the caps, contract slots, daily-loss inputs |
 | 🔎 Row details | click any row (position, intent, audit entry, command) to open a side sheet with every field, raw JSON and linked rows; links let you jump between them |
-| 🧮 Tables | sortable, 25 per page; audit filters by kind / code / ticker (shadcn-style selects) + free-text search |
+| 🧮 Tables | sortable; a pagination bar on every table ("Showing 1–25 of 29", rows per page 10 / 25 / 50, first / previous / page numbers / next / last); audit filters by kind / code / ticker (shadcn-style selects) + free-text search |
 | 🌗 Theme | Light / Dark / System, remembered locally |
 | 🔒 Read-only by construction | no forms, no write controls; the only request is `GET /snapshot.json`, and a test enforces it |
 | 🧷 Contract-checked | the snapshot is zod-validated; an invalid file shows the issue paths instead of data |
@@ -364,11 +364,11 @@ All 67 acceptance rows are executable tests, one `it` per AC id; `assertInvarian
 | T5-01 … T5-09 | ✅ 9/9 | `t5-unknown-restart.test.ts` | real `JsonFileStore` in a temp dir; T5-03 reports `UNKNOWN_ORDER_ON_CONTRACT` via A25 |
 | T6-01 … T6-12 | ✅ 12/12 | `t6-modes-halt.test.ts` | |
 | Replay export + determinism | ✅ | `apps/replay/test/cli.test.ts` | matches the fixture's `expected` block; identical SHA-256 across runs; `--restart-at` |
-| Panel (R-DEL-02) | ✅ | `apps/panel/src/App.test.tsx` | required fields, read-only checks, invalid-snapshot state, theme picker, row detail sheet (A31) |
+| Panel (R-DEL-02) | ✅ | `apps/panel/src/App.test.tsx` | required fields, read-only checks, invalid-snapshot state, theme picker, row detail sheet (A31), pagination |
 | Rollover (optional) | ✅ implemented | `packages/engine/test/unit/rollover.test.ts`, `apps/replay/test/cli.test.ts` | `core/day.ts` (A32); written trace in Note B; `pnpm replay:rollover` |
 | DEMO ledger trading | ❌ not implemented | n/a | DEMO never emits production writes (T6-04, A13); a second DEMO cash/position ledger would need a new field in the authoritative `EngineState` (types.ts), which is copied verbatim |
 
-Totals: **248 passed, 1 expected failure (T4-02)**.
+Totals: **250 passed, 1 expected failure (T4-02)**.
 
 **Runtime check:** the full gate (typecheck, lint, tests, no-network check, `replay:demo`, `panel:build`) passed on
 **Node 24.23.0** and **Node 22.23.5**, with byte-identical `snapshot.json` / `trace.jsonl` on both. After the later

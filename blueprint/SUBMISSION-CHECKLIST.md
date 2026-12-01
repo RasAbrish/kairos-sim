@@ -6,7 +6,7 @@ Status after P8. `[x]` done and verified · `[~]` partial (reason given) · `[ ]
 - [x] Source: contracts, engine, scripted adapter, JSON store, replay runner, React/Vite panel
 - [x] `pnpm-lock.yaml` committed; **no** `node_modules`, no `.env`, no secrets, no credentials (`check:no-network` also fails on any `.env*`)
 - [x] Mock fixtures in `fixtures/` (representative + any used by the replay tests)
-- [x] `pnpm test` green offline (248 passed, T4-02 intentional `it.fails`); `pnpm check:no-network` green
+- [x] `pnpm test` green offline (250 passed, T4-02 intentional `it.fails`); `pnpm check:no-network` green
 - [x] Tests for all six public groups T1–T6, with assertions on commands, quantities, state and reservations
 
 ## Exports
