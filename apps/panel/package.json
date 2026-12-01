@@ -16,7 +16,6 @@
     "@kairos/contracts": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "@tanstack/react-table": "^8.21.3",
-    "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.84.0",
     "radix-ui": "1.8.1",
