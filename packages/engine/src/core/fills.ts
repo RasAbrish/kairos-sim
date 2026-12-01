@@ -1,19 +1,11 @@
-import type {
-  EngineState,
-  FillEvent,
-  Ms,
-  OrderIntent,
-  OrderOutcomeEvent,
-  Position,
-  RiskConfig,
-} from '@kairos/contracts';
+import type { EngineState, FillEvent, Ms, OrderIntent, Position, RiskConfig } from '@kairos/contracts';
 import { proceeds } from './book.ts';
-import { nextCommandId } from './ids.ts';
+import { afterSellClosed, afterSellFill } from './exit.ts';
 import { findIntentByOrderId, remainingCents, utcDateOf, withIntent, withPosition, withReservation } from './ledger.ts';
 import { initialSignal, startCooldown } from './signal.ts';
 import { type AuditDraft, type Step, stepOf } from './step.ts';
 
-const invalid = (state: EngineState, reason: string, orderId: string): Step =>
+export const invalid = (state: EngineState, reason: string, orderId: string): Step =>
   stepOf(state, [{ kind: 'EVENT_REJECTED', code: 'INVALID_EVENT', detail: { reason, orderId } }]);
 
 /**
@@ -54,6 +46,11 @@ export function closeIntent(
       code: 'COOLDOWN_STARTED',
       detail: { cooldownUntilMs: signal.cooldownUntilMs },
     });
+  }
+  if (intent.side === 'SELL') {
+    // R-EXT-07: a reconciled (partial / zero) exit waits ≥ 2000 ms for a retry; the latch is kept.
+    const exit = afterSellClosed(s, intent, config, now);
+    return stepOf(exit.state, [...audit, ...exit.audit]);
   }
   return stepOf(s, audit);
 }
@@ -142,7 +139,14 @@ function applyBuyFill(state: EngineState, intent: OrderIntent, fill: FillEvent):
   return stepOf(s, audit);
 }
 
-function applySellFill(state: EngineState, intent: OrderIntent, position: Position, fill: FillEvent): Step {
+function applySellFill(
+  state: EngineState,
+  intent: OrderIntent,
+  position: Position,
+  fill: FillEvent,
+  config: RiskConfig,
+  now: Ms,
+): Step {
   const netCents = fill.qty * fill.priceCents - fill.feeCents;
   let s: EngineState = { ...state, ledger: { ...state.ledger, cashCents: state.ledger.cashCents + netCents } };
   s = withPosition(s, {
@@ -155,7 +159,8 @@ function applySellFill(state: EngineState, intent: OrderIntent, position: Positi
     verifiedFilledQty: intent.verifiedFilledQty + fill.qty,
     fillIds: [...intent.fillIds, fill.fillId],
   });
-  return stepOf(s, [
+  const closed = afterSellFill(s, intent.ticker, config, now);
+  return stepOf(closed.state, [
     {
       ticker: intent.ticker,
       intentId: intent.intentId,
@@ -163,6 +168,7 @@ function applySellFill(state: EngineState, intent: OrderIntent, position: Positi
       code: 'SELL_FILL',
       detail: { orderId: fill.orderId, qty: fill.qty, priceCents: fill.priceCents, feeCents: fill.feeCents },
     },
+    ...closed.audit,
   ]);
 }
 
@@ -189,52 +195,6 @@ export function applyFill(state: EngineState, fill: FillEvent, config: RiskConfi
   const step =
     fill.side === 'BUY' || position === undefined
       ? applyBuyFill(s, intent, fill)
-      : applySellFill(s, intent, position, fill);
+      : applySellFill(s, intent, position, fill, config, now);
   return closeIfComplete(step, intent.intentId, config, now);
-}
-
-/** ORDER_OUTCOME reconciliation (05 §5.3). R-LED-01: an ack alone never moves anything. */
-export function applyOutcome(state: EngineState, o: OrderOutcomeEvent, config: RiskConfig, now: Ms): Step {
-  const intent = findIntentByOrderId(state, o.orderId);
-  if (intent === undefined) return invalid(state, 'unknown orderId', o.orderId);
-  if (intent.status === 'CLOSED') return invalid(state, 'intent already closed', o.orderId);
-  const base = { ticker: intent.ticker, intentId: intent.intentId };
-
-  if (o.status === 'UNKNOWN') {
-    // R-SIG-08 / R-EXT-08: keep reservation, slot and exposure; block the contract; ask (read-only).
-    const ids = nextCommandId(withIntent(state, { ...intent, status: 'UNKNOWN' }));
-    const code = intent.side === 'BUY' ? 'UNKNOWN_ORDER_ON_CONTRACT' : 'EXIT_SELL_UNKNOWN';
-    return stepOf(
-      ids.state,
-      [
-        { ...base, kind: 'BLOCK', code, detail: { orderId: o.orderId } },
-        { ...base, kind: 'COMMAND', code: 'RECONCILE_REQUESTED', detail: { orderId: o.orderId, write: false } },
-      ],
-      [{ type: 'RECONCILE_ORDER', commandId: ids.commandId, orderId: o.orderId, issuedAtMs: now }],
-    );
-  }
-
-  const cumulative = o.cumulativeFilledQty ?? 0;
-  if (cumulative < intent.verifiedFilledQty || cumulative > intent.plannedQty) {
-    return invalid(state, 'cumulativeFilledQty contradicts verified/planned qty', o.orderId);
-  }
-  const reported: OrderIntent = { ...intent, reportedCumulativeFilledQty: cumulative, terminalAtMs: now };
-  if (cumulative === intent.verifiedFilledQty) return closeIntent(state, reported, config, now, true);
-
-  // R-LED-03: fills executed but not yet received keep their allowance; release only (planned − cumulative).
-  let s = withIntent(state, { ...reported, status: 'TERMINAL_AWAITING_FILLS' });
-  const r = s.ledger.reservations[intent.intentId];
-  if (r === undefined) return stepOf(s);
-  const unusedAllowance = (intent.plannedQty - cumulative) * (intent.limitPriceCents + config.feeCentsPerContract);
-  const maxDebitCents = Math.max(r.consumedCents, r.maxDebitCents - unusedAllowance);
-  const releasedCents = r.maxDebitCents - maxDebitCents;
-  s = withReservation(s, intent.intentId, { ...r, maxDebitCents });
-  return stepOf(s, [
-    {
-      ...base,
-      kind: 'RELEASE',
-      code: 'RESERVATION_RELEASED',
-      detail: { orderId: o.orderId, releasedCents, awaitingFillQty: cumulative - intent.verifiedFilledQty },
-    },
-  ]);
 }

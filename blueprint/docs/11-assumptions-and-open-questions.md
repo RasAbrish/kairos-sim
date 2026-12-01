@@ -27,6 +27,8 @@ Copy the assumptions list into README → "Assumptions". Questions feed Note A.
 | A20 | Fills that contradict the intent (unknown order, side mismatch, over-fill vs planned/reported qty, price through the IOC limit, sell > owned) and TERMINAL with `cumulative < verified` are rejected `INVALID_EVENT` and leave everything reserved | extends A14; keeping capacity encumbered is the safe side |
 | A21 | Every admission failure after a consumed crossing is audited `SKIP <code>` and starts the 60 s cooldown (incl. mode/halt/recovery blocks) | 05 §5.2 "any guard fails → SKIP, cooldown" |
 | A22 | A trade rejected by hygiene is not "observed": it changes no state (T1-10). So in T1-09 the first ACCEPTED trade is the 80¢ one and is audited `STARTUP_HIGH` (the specific not-armed reason) rather than the AC table's generic `NOT_ARMED`; behaviour (no arm, no order) is identical | one reason code per non-action; no special case for stale history |
+| A23 | "Latched" means `exit.latchedAtMs !== null`. After the trigger the position moves through latched sub-states (`LATCHED` → `SELL_PENDING` / `BLOCKED_NO_BIDS` / `RETRY_WAIT` / `SELL_UNKNOWN`); none of them ever clears the latch. T3-02's "→ LATCHED" is asserted as `latchedAtMs` set with the IOC sell in flight (`SELL_PENDING`) | 05 §5.4 draws `LATCHED → SELL_PENDING` on dispatch |
+| A24 | A stale book leaves the exit state unchanged (T3-07 expects `WATCHING`) and is audited `EXIT_BOOK_STALE`; `BLOCKED_STALE_BOOK` is never entered. A TICK retries a due `RETRY_WAIT` only against a latest book that is still fresh | never treat a stale book as a mark or a zero |
 
 ## Open questions (ask before a real implementation)
 | # | Question |

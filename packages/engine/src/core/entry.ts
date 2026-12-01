@@ -9,16 +9,15 @@ import type {
   TradeEvent,
 } from '@kairos/contracts';
 import { checkAdmission } from './admission.ts';
+import { markSellUnknown, type OrderPlan } from './exit.ts';
 import { closeIntent } from './fills.ts';
 import { nextCommandId, nextIntentIds } from './ids.ts';
 import { ledgerFor, withIntent, withReservation } from './ledger.ts';
 import { initialSignal, startCooldown } from './signal.ts';
 import { type Step, stepOf } from './step.ts';
 
-export interface EntryPlan extends Step {
-  /** The IOC BUY to dispatch AFTER the reserved state is persisted (write-ahead), or null if skipped. */
-  place: PlaceOrderCommand | null;
-}
+/** Entry planning returns the shared OrderPlan shape: at most one IOC BUY, dispatched after the write-ahead save. */
+export type EntryPlan = OrderPlan;
 
 /** A consumed crossing that fails any guard: one reason code, then a 60 s cooldown (R-SIG-06/07). */
 export function skipEntry(
@@ -43,7 +42,7 @@ export function skipEntry(
  */
 export function planEntry(state: EngineState, trade: TradeEvent, config: RiskConfig, now: Ms): EntryPlan {
   const d = checkAdmission(state, trade.ticker, trade.gameId, config, now);
-  if (!d.ok) return { ...skipEntry(state, trade.ticker, d.code, d.detail, config, now), place: null };
+  if (!d.ok) return { ...skipEntry(state, trade.ticker, d.code, d.detail, config, now), places: [] };
 
   const ids = nextIntentIds(state);
   const cmd = nextCommandId(ids.state);
@@ -93,7 +92,7 @@ export function planEntry(state: EngineState, trade: TradeEvent, config: RiskCon
   return {
     state: s,
     commands: [place],
-    place,
+    places: [place],
     audit: [
       {
         ...base,
@@ -135,7 +134,9 @@ export function applySubmitResult(
   const base = { ticker: intent.ticker, intentId: intent.intentId };
 
   if (result === 'ERROR') {
-    const cmd = nextCommandId(withIntent(state, { ...intent, status: 'UNKNOWN' }));
+    const unknownState = withIntent(state, { ...intent, status: 'UNKNOWN' });
+    // R-EXT-08: an unknown SELL also blocks further sells on the position.
+    const cmd = nextCommandId(intent.side === 'SELL' ? markSellUnknown(unknownState, intent) : unknownState);
     const blockCode = intent.side === 'BUY' ? 'UNKNOWN_ORDER_ON_CONTRACT' : 'EXIT_SELL_UNKNOWN';
     return stepOf(
       cmd.state,

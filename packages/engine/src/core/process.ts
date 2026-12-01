@@ -1,10 +1,12 @@
 import type { BookEvent, EngineEvent, EngineState, Ms, PersistedBook, RiskConfig } from '@kairos/contracts';
-import { type EntryPlan, planEntry } from './entry.ts';
-import { applyFill, applyOutcome } from './fills.ts';
+import { planEntry } from './entry.ts';
+import { isLatched, type OrderPlan, onFreshBook, onTickExits } from './exit.ts';
+import { applyFill } from './fills.ts';
 import { checkHygiene, recordAccepted } from './hygiene.ts';
 import { applyExternalFlow } from './ledger.ts';
+import { applyOutcome } from './outcomes.ts';
 import { onTrade } from './signal.ts';
-import { stepOf } from './step.ts';
+import { type AuditDraft, type Step, stepOf } from './step.ts';
 
 /** Is this book still needed after a newer one arrives? (entry reference books are kept forever: R-ENT-05) */
 function isReferenced(state: EngineState, bookId: string): boolean {
@@ -29,21 +31,42 @@ export function storeBook(state: EngineState, event: BookEvent): EngineState {
   return { ...state, books, latestBookIdByTicker: { ...state.latestBookIdByTicker, [event.ticker]: book.id } };
 }
 
+const noOrders = (step: Step): OrderPlan => ({ ...step, places: [] });
+
+/** R-EXT-03: a stale book on a held contract is never evaluated and never a zero mark; say so in the trace. */
+function staleBookNote(state: EngineState, event: EngineEvent): AuditDraft[] {
+  if (event.kind !== 'BOOK') return [];
+  const p = state.positions[event.ticker];
+  if (p === undefined || p.ownedQty <= 0 || p.exit.state === 'CLOSED') return [];
+  return [
+    {
+      kind: 'EXIT',
+      code: 'EXIT_BOOK_STALE',
+      ticker: event.ticker,
+      eventId: event.id,
+      detail: { bookId: event.id, exitState: p.exit.state, latched: isLatched(p) },
+    },
+  ];
+}
+
 /**
  * One event through the pure pipeline (03 §3.3): hygiene → route by kind. Never throws for bad market
  * data (it is audited). The only async work, persisting and dispatching, is left to the shell.
  */
-export function processEvent(state: EngineState, event: EngineEvent, config: RiskConfig, now: Ms): EntryPlan {
+export function processEvent(state: EngineState, event: EngineEvent, config: RiskConfig, now: Ms): OrderPlan {
   const hygiene = checkHygiene(state, event, config, now);
   if (!hygiene.ok) {
     const ticker = event.kind === 'TRADE' || event.kind === 'BOOK' ? { ticker: event.ticker } : {};
     const eventId = event.kind === 'FILL' ? {} : { eventId: event.id };
-    return {
-      ...stepOf(state, [
-        { kind: hygiene.auditKind, code: hygiene.code, ...ticker, ...eventId, detail: hygiene.detail },
-      ]),
-      place: null,
+    const rejected: AuditDraft = {
+      kind: hygiene.auditKind,
+      code: hygiene.code,
+      ...ticker,
+      ...eventId,
+      detail: hygiene.detail,
     };
+    const stale = hygiene.code === 'STALE_EVENT' ? staleBookNote(state, event) : [];
+    return noOrders(stepOf(state, [rejected, ...stale]));
   }
   const s = recordAccepted(state, event);
 
@@ -51,27 +74,28 @@ export function processEvent(state: EngineState, event: EngineEvent, config: Ris
     case 'TRADE': {
       const sig = onTrade(s.signals[event.ticker], event, config, now);
       const withSignal = { ...s, signals: { ...s.signals, [event.ticker]: sig.signal } };
-      const audit =
-        sig.audit === null ? [] : [{ kind: 'SIGNAL' as const, ticker: event.ticker, eventId: event.id, ...sig.audit }];
-      if (!sig.crossing) return { ...stepOf(withSignal, audit), place: null };
+      const audit: AuditDraft[] =
+        sig.audit === null ? [] : [{ kind: 'SIGNAL', ticker: event.ticker, eventId: event.id, ...sig.audit }];
+      if (!sig.crossing) return noOrders(stepOf(withSignal, audit));
       // R-SIG-03: the crossing consumed the arm; admission decides (and the shell gates + persists).
       const plan = planEntry(withSignal, event, config, now);
       return { ...plan, audit: [...audit, ...plan.audit] };
     }
     case 'BOOK':
-      return { ...stepOf(storeBook(s, event)), place: null };
+      // R-EXT-01..07: every fresh book re-evaluates the held position on that contract.
+      return onFreshBook(storeBook(s, event), event.ticker, config, now);
     case 'FILL':
-      return { ...applyFill(s, event, config, now), place: null };
+      return noOrders(applyFill(s, event, config, now));
     case 'ORDER_OUTCOME':
-      return { ...applyOutcome(s, event, config, now), place: null };
+      return noOrders(applyOutcome(s, event, config, now));
     case 'EXTERNAL_FLOW':
-      return { ...stepOf(applyExternalFlow(s, event.amountCents)), place: null };
+      return noOrders(stepOf(applyExternalFlow(s, event.amountCents)));
     case 'TICK':
-      // Timers are evaluated lazily against `now` (cooldown expiry, arm expiry); a tick only advances time.
-      return { ...stepOf(s), place: null };
+      // Cooldown / arm expiry are evaluated lazily; a tick can make an exit retry due (R-EXT-07).
+      return onTickExits(s, config, now);
     case 'OPERATOR':
     case 'VALUATION':
       // P5: modes (PAUSE/STOP/RESUME) and loss evaluation. Accepted and recorded, no effect yet.
-      return { ...stepOf(s), place: null };
+      return noOrders(stepOf(s));
   }
 }

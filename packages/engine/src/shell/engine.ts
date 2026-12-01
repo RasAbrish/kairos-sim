@@ -94,15 +94,16 @@ export class Engine {
     const plan = processEvent(this.state, event, config, now);
     await this.commit(plan, now, out);
 
-    if (plan.place !== null) {
-      this.assertWritePermitted(plan.place);
+    // Orders were persisted as PENDING_SUBMIT by the commit above; only now are they sent.
+    for (const place of plan.places) {
+      this.assertWritePermitted(place);
       let result: SubmitAck | 'ERROR';
       try {
-        result = await adapter.submit(plan.place);
+        result = await adapter.submit(place);
       } catch {
         result = 'ERROR'; // we cannot know whether the venue received it → UNKNOWN, never resend
       }
-      await this.commit(applySubmitResult(this.state, plan.place, result, config, now), now, out);
+      await this.commit(applySubmitResult(this.state, place, result, config, now), now, out);
     }
     return out;
   }

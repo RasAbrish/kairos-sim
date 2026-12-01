@@ -114,8 +114,7 @@ describe('T4 · quota, exposure and concurrent requests', () => {
     expect(s.signals.A?.phase).toBe('COOLDOWN');
   });
 
-  // Needs the exit engine (P3). Flip to it() in P3; it.fails turns red automatically once SELL is emitted.
-  it.fails('T4-06 exits keep working at 100 filled buys [pending P3: exit engine]', async () => {
+  it('T4-06 exits keep working at 100 filled buys (R-EXT-09)', async () => {
     const h = await makeEngine({
       seed: seedState({
         day: { filledBuysToday: 100 },
@@ -124,6 +123,7 @@ describe('T4 · quota, exposure and concurrent requests', () => {
     });
     await h.run([book({ at: T0 + 30_000, yes: [[78, 10]], no: [[21, 10]] })]);
     expect(h.places()).toEqual([expect.objectContaining({ side: 'SELL', qty: 6, limitPriceCents: 76 })]);
+    expect(h.state().day.filledBuysToday).toBe(100);
   });
 
   it('T4-07 total cap equality: seeded 9 919 ⇒ q 1, reserve 81, total exposure = 10 000', async () => {
