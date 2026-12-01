@@ -2,7 +2,7 @@
 
 Rollover is **not implemented** in the prototype (it is optional); this is the required written trace.
 Synthetic timestamps; the IOC does not rest overnight: fills straddle midnight only because execution
-reports arrive late. Amounts are the brief's dollar figures (see Note A §A.2 for why this exact $2 + $3 split
+reports arrive late. Amounts are the brief's dollar figures (see Note A §A.1 for why this exact $2 + $3 split
 cannot occur as one mock order; the ledger mechanics are the same for any amounts).
 
 **Policies.** An order counts **once**, on the UTC day of its first positive fill's `executedAtMs`. Each fill's

@@ -104,7 +104,7 @@ Implemented assumptions (A1–A16 from the plan; A17–A30 added during implemen
 | A29 | The loss is re-evaluated after VALUATION, FILL and EXTERNAL_FLOW against the current (fresh) L. `LOSS_EVALUATED` is always audited for VALUATION; after a fill/flow only when it halts. A halt in LIVE also cancels pending buys (R-MOD-02) | trace explains every halt without flooding it |
 | A30 | The panel zod-validates `/snapshot.json` and renders nothing from an invalid file (it shows the issue paths instead). It is checked against the real replay export (`apps/panel/public/snapshot.json`); `design/sample-snapshot.json` is correctly rejected because of the A17 code deviation, and a test pins that error state. TanStack Table is pinned to v8 (the version 07-tech-stack names; v9 changed the API) | the UI never displays data the contract does not allow |
 
-Open questions for the owner (Q1–Q9): [`blueprint/docs/11-assumptions-and-open-questions.md`](blueprint/docs/11-assumptions-and-open-questions.md); the main ones are in Note A §A.3.
+Open questions for the owner (Q1–Q9): [`blueprint/docs/11-assumptions-and-open-questions.md`](blueprint/docs/11-assumptions-and-open-questions.md); the main ones are in Note A §A.2.
 
 ## Checklist (T1–T6)
 All 67 acceptance rows are executable tests, one `it` per AC id; `assertInvariants` runs after every event.
@@ -147,6 +147,6 @@ phases. **TODO (candidate):** add your own review / walkthrough-preparation time
 - Representative trace: `out/representative/` (`snapshot.json`, `trace.jsonl`, `commands.json`, `state.json`),
   reproduced by `pnpm replay:demo`
 - Notes (≤ 2 pages combined): [`docs/notes/A-requirement-review.md`](docs/notes/A-requirement-review.md)
-  (**§A.1 needs the source Scenario 1 PDF, not in this repo**), [`docs/notes/B-rollover-and-production-readiness.md`](docs/notes/B-rollover-and-production-readiness.md)
+  (reviews the brief's own numbers: no separate Scenario 1 background PDF was supplied), [`docs/notes/B-rollover-and-production-readiness.md`](docs/notes/B-rollover-and-production-readiness.md)
 - AI and library disclosure: [`docs/AI-DISCLOSURE.md`](docs/AI-DISCLOSURE.md)
 - UI design: [`DESIGN.md`](DESIGN.md) (option B); planning pack and brief: [`blueprint/`](blueprint/)
