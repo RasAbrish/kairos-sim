@@ -22,6 +22,11 @@ Copy the assumptions list into README → "Assumptions". Questions feed Note A.
 | A15 | Sell IOC qty = owned − in-flight; only one sell intent in flight per position                             | prevents overselling                                          |
 | A16 | `seenEventIds` bounded ring of 10 000; seq checks make older replays fail anyway                          | memory bound                                                  |
 | A17 | A replayed fill is audited `kind: FILL_DUPLICATE`, `code: DUPLICATE_EVENT` (types.ts has `FILL_DUPLICATE` only as an `AuditKind`, not a code; `design/sample-snapshot.json` uses it as a code) | keeps types.ts verbatim; "every skip/block carries exactly one ReasonCode" |
+| A18 | Cold start with no seed and no saved state: mode `OFF`, day baseline from config but `status: MISSING` | safest default; no writes, no entries until a verified baseline exists |
+| A19 | A rejected ack (`accepted: false`) is a confirmed zero-fill (release, slot freed, cooldown); a `submit()` that throws marks the intent `UNKNOWN` + read-only reconcile, never resent | cannot know whether a failed submit reached the venue |
+| A20 | Fills that contradict the intent (unknown order, side mismatch, over-fill vs planned/reported qty, price through the IOC limit, sell > owned) and TERMINAL with `cumulative < verified` are rejected `INVALID_EVENT` and leave everything reserved | extends A14; keeping capacity encumbered is the safe side |
+| A21 | Every admission failure after a consumed crossing is audited `SKIP <code>` and starts the 60 s cooldown (incl. mode/halt/recovery blocks) | 05 §5.2 "any guard fails → SKIP, cooldown" |
+| A22 | A trade rejected by hygiene is not "observed": it changes no state (T1-10). So in T1-09 the first ACCEPTED trade is the 80¢ one and is audited `STARTUP_HIGH` (the specific not-armed reason) rather than the AC table's generic `NOT_ARMED`; behaviour (no arm, no order) is identical | one reason code per non-action; no special case for stale history |
 
 ## Open questions (ask before a real implementation)
 | # | Question |
