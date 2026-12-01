@@ -1,9 +1,11 @@
 import type { BookEvent, EngineEvent, EngineState, Ms, PersistedBook, RiskConfig } from '@kairos/contracts';
+import { contractBlock } from './admission.ts';
 import { planEntry } from './entry.ts';
 import { isLatched, type OrderPlan, onFreshBook, onTickExits } from './exit.ts';
 import { applyFill } from './fills.ts';
 import { checkHygiene, recordAccepted } from './hygiene.ts';
 import { applyExternalFlow } from './ledger.ts';
+import { applyOperator } from './operator.ts';
 import { applyOutcome } from './outcomes.ts';
 import { onTrade } from './signal.ts';
 import { type AuditDraft, type Step, stepOf } from './step.ts';
@@ -76,6 +78,16 @@ export function processEvent(state: EngineState, event: EngineEvent, config: Ris
       const withSignal = { ...s, signals: { ...s.signals, [event.ticker]: sig.signal } };
       const audit: AuditDraft[] =
         sig.audit === null ? [] : [{ kind: 'SIGNAL', ticker: event.ticker, eventId: event.id, ...sig.audit }];
+      // 05 §5.1: while an intent/position exists on the contract, its high trades report the contract-level
+      // reason (UNKNOWN order first, R-SIG-08) instead of the generic SIGNAL_CONSUMED. No order either way.
+      const owned = sig.audit?.code === 'SIGNAL_CONSUMED' ? contractBlock(withSignal, event.ticker) : null;
+      if (owned !== null && sig.audit !== null) {
+        return noOrders(
+          stepOf(withSignal, [
+            { kind: 'BLOCK', ticker: event.ticker, eventId: event.id, code: owned, detail: sig.audit.detail },
+          ]),
+        );
+      }
       if (!sig.crossing) return noOrders(stepOf(withSignal, audit));
       // R-SIG-03: the crossing consumed the arm; admission decides (and the shell gates + persists).
       const plan = planEntry(withSignal, event, config, now);
@@ -94,8 +106,10 @@ export function processEvent(state: EngineState, event: EngineEvent, config: Ris
       // Cooldown / arm expiry are evaluated lazily; a tick can make an exit retry due (R-EXT-07).
       return onTickExits(s, config, now);
     case 'OPERATOR':
+      // R-REC-03: RESUME leaves the recovery gate (PAUSE / STOP: P5).
+      return noOrders(applyOperator(s, event, now));
     case 'VALUATION':
-      // P5: modes (PAUSE/STOP/RESUME) and loss evaluation. Accepted and recorded, no effect yet.
+      // P5: loss evaluation. Accepted and recorded, no effect yet.
       return noOrders(stepOf(s));
   }
 }

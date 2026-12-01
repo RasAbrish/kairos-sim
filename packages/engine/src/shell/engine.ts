@@ -15,6 +15,7 @@ import { applySubmitResult } from '../core/entry.ts';
 import { coldStartState } from '../core/initial-state.ts';
 import { permits } from '../core/modes.ts';
 import { processEvent } from '../core/process.ts';
+import { restoreAfterRestart } from '../core/recovery.ts';
 import { type Step, stampAudit } from '../core/step.ts';
 import { AdmissionGate, type Gate } from './admission-gate.ts';
 
@@ -64,6 +65,22 @@ export class Engine {
   static async create(deps: EngineDeps): Promise<Engine> {
     const engine = new Engine(deps, deps.initialState ?? coldStartState(deps.config, deps.clock.now()));
     await deps.store.save(engine.state);
+    return engine;
+  }
+
+  /**
+   * Restart from the store (R-REC-01/02/03): validate, run the restore pass (open orders → UNKNOWN,
+   * resumeRequired), persist it, then send ONLY read-only RECONCILE_ORDER commands. Never resubmits.
+   * Throws if there is nothing to restore or the file is invalid (fail closed).
+   */
+  static async load(deps: Omit<EngineDeps, 'initialState'>): Promise<Engine> {
+    const loaded = await deps.store.load();
+    if (loaded === null) throw new Error('Engine.load: no saved state to restore');
+    const engine = new Engine(deps, loaded);
+    const now = deps.clock.now();
+    await engine.gate.runExclusive(() =>
+      engine.commit(restoreAfterRestart(engine.state, now), now, { commands: [], audit: [] }),
+    );
     return engine;
   }
 

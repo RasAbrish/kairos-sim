@@ -1,3 +1,4 @@
+export * from './adapters/json-file-store.ts';
 export * from './adapters/manual-clock.ts';
 export * from './adapters/memory-store.ts';
 export * from './adapters/scripted-exchange.ts';
@@ -12,8 +13,10 @@ export * from './core/initial-state.ts';
 export * from './core/ledger.ts';
 export * from './core/limits.ts';
 export * from './core/modes.ts';
+export * from './core/operator.ts';
 export * from './core/outcomes.ts';
 export * from './core/process.ts';
+export * from './core/recovery.ts';
 export * from './core/signal.ts';
 export * from './core/sizing.ts';
 export * from './core/step.ts';

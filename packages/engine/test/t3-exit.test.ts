@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { book, fill, T0, terminal } from './helpers/builders.ts';
 import { makeEngine } from './helpers/harness.ts';
 import { refBook, seedPosition, seedState } from './helpers/seeds.ts';
+import { tempJsonStore } from './helpers/temp-store.ts';
 
 /** Position from T2-02: owned 6, entry book YES 79×10 ⇒ stopRef 474/6 (B_entry = 79¢). */
 const heldPosition = () =>
@@ -122,7 +123,28 @@ describe('T3 · fixed, latched exits', () => {
     expect(h.state().positions.A?.ownedQty).toBe(3);
   });
 
-  it.todo('T3-10 save/load keeps stopRef, entryBookId, latch, RETRY_WAIT and soldQty [P4: persistence]');
+  it('T3-10 save/load keeps stopRef, entryBookId, latch, RETRY_WAIT and soldQty identical', async () => {
+    const h = await makeEngine({ seed: heldPosition(), store: await tempJsonStore() });
+    await h.run([...triggerThenPartial(), yesBook(tT + 1_000, [[85, 10]])]); // = T3-03
+    await h.engine.save();
+    const before = h.state();
+
+    const r = await h.restart(tT + 1_500);
+    const after = r.state();
+    expect(after.positions.A).toEqual(before.positions.A);
+    expect(after.positions.A).toMatchObject({
+      ownedQty: 4,
+      stopRef: { proceedsCents: 474, qty: 6 },
+      entryBookId: 'bk-entry',
+      exit: { state: 'RETRY_WAIT', latchedAtMs: tB, soldQty: 2, lastSellTerminalAtMs: tT },
+    });
+    expect(after.books['bk-entry']).toEqual(before.books['bk-entry']);
+    expect(r.adapter.writeLog).toEqual([]);
+
+    // the restored latch still acts: retry due at tT + 2000 sells the remaining 4 @83
+    await r.run([yesBook(tT + 2_000, [[85, 10]])]);
+    expect(r.places()).toEqual([expect.objectContaining({ side: 'SELL', qty: 4, limitPriceCents: 83 })]);
+  });
 
   it('T3-11 thin book: unfillable quantity adds 0 ⇒ B = 160/6 < 79 triggers (SELL 6 @78)', async () => {
     const h = await makeEngine({ seed: heldPosition() });

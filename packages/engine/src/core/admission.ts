@@ -32,6 +32,22 @@ const no = (code: ReasonCode, detail: Record<string, string | number | boolean |
   detail,
 });
 
+/** Why this contract cannot be entered regardless of market data, or null if it is free. */
+export function contractBlock(
+  state: EngineState,
+  ticker: Ticker,
+): 'UNKNOWN_ORDER_ON_CONTRACT' | 'ACTIVE_INTENT_OR_POSITION' | null {
+  const onTicker = intentsOn(state, ticker);
+  // R-SIG-08: an UNKNOWN order on this contract prohibits re-entry until reconciled.
+  if (onTicker.some((i) => i.status === 'UNKNOWN')) return 'UNKNOWN_ORDER_ON_CONTRACT';
+  // R-ENT-07: one active intent or position per contract.
+  const position = state.positions[ticker];
+  if (onTicker.some(isOpenIntent) || (position !== undefined && isOpenPosition(position))) {
+    return 'ACTIVE_INTENT_OR_POSITION';
+  }
+  return null;
+}
+
 /**
  * Every entry guard, pure (R-ENT-06). Runs INSIDE the admission gate, so the capacity it reads cannot
  * change before the reservation is made. Returns the first failing guard's single reason code.
@@ -52,14 +68,8 @@ export function checkAdmission(
   // 06 §6.7: no verified day baseline ⇒ no entries.
   if (state.day.status !== 'VERIFIED') return no('MISSING_DAY_BASELINE');
 
-  const onTicker = intentsOn(state, ticker);
-  // R-SIG-08: an UNKNOWN order on this contract prohibits re-entry until reconciled.
-  if (onTicker.some((i) => i.status === 'UNKNOWN')) return no('UNKNOWN_ORDER_ON_CONTRACT');
-  // R-ENT-07: one active intent or position per contract.
-  const position = state.positions[ticker];
-  if (onTicker.some(isOpenIntent) || (position !== undefined && isOpenPosition(position))) {
-    return no('ACTIVE_INTENT_OR_POSITION');
-  }
+  const contract = contractBlock(state, ticker);
+  if (contract !== null) return no(contract);
 
   // R-ENT-02: a fresh book is required.
   const bookId = state.latestBookIdByTicker[ticker];
