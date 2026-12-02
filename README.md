@@ -370,9 +370,10 @@ All 67 acceptance rows are executable tests, one `it` per AC id; `assertInvarian
 
 Totals: **251 passed, 1 expected failure (T4-02)**.
 
-**Runtime check:** the full gate (typecheck, lint, tests, no-network check, `replay:demo`, `panel:build`) passed on
-**Node 24.23.0** and **Node 22.23.5**, with byte-identical `snapshot.json` / `trace.jsonl` on both. After the later
-additions (theme picker, row details, then the rollover) it was re-run on Node 22.23.5 only; the representative export is unchanged.
+**Runtime check:** the final version was cloned fresh from the repository and every command above was run on
+**Node 24.23.0** (pnpm-managed runtime): install from the lockfile, typecheck, lint, tests, no-network check, both
+replays, the panel build and the panel dev server. All green, and the exported trace is byte-identical to the
+committed one and to a run on **Node 22.23.5**.
 
 > 👤 **My part:** I decided to implement the optional rollover and to keep the DEMO ledger as a disclosed omission rather than change the authoritative contract.
 
@@ -405,7 +406,7 @@ Phase by phase in [`docs/TIME-LOG.md`](docs/TIME-LOG.md).
 - **Bounded memory:** `seenEventIds` keeps the last 10 000 ids (A16); older replays are still rejected by seq.
 - **Panel:** reads one exported file; no live updates. `blueprint/design/sample-snapshot.json` is rejected by
   the panel's zod check because of the A17 code deviation (A30).
-- **Runtime:** verified on Linux only; macOS / Windows not tried (the JSON store's directory fsync is best-effort
+- **Runtime:** verified on Linux only (Node 24.23.0 and 22.23.5); macOS / Windows not tried (the JSON store's directory fsync is best-effort
   on platforms that cannot open a directory).
 
 > 👤 **My part:** I chose to disclose these openly rather than over-claim; each is a deliberate scope decision.
